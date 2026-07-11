@@ -1,0 +1,202 @@
+// BehaviorOS — Prisma Schema
+// Database: PostgreSQL (Neon)
+// ORM: Prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique  // Clerk user ID
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  habits        Habit[]
+  checkins      DailyCheckin[]
+  goals         Goal[]
+  correlations  Correlation[]
+  weeklyReports WeeklyReport[]
+  predictions   Prediction[]
+
+  @@index([clerkId])
+}
+
+// ─────────────────────────────────────────
+// HABIT
+// ─────────────────────────────────────────
+model Habit {
+  id          String      @id @default(cuid())
+  userId      String
+  name        String
+  category    String      // study, fitness, health, coding, reading, other
+  frequency   String      // daily, weekdays, weekends, custom
+  targetTime  String?     // e.g. "morning", "evening"
+  isArchived  Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Relations
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs        HabitLog[]
+  goalHabits  GoalHabit[]
+  predictions Prediction[]
+
+  @@index([userId])
+  @@index([userId, isArchived])
+}
+
+// ─────────────────────────────────────────
+// HABIT LOG (Daily completion record)
+// ─────────────────────────────────────────
+model HabitLog {
+  id            String   @id @default(cuid())
+  habitId       String
+  userId        String
+  date          DateTime @db.Date  // The day this log is for
+  status        String   // completed, skipped, failed
+  failureReason String?  // busy, forgot, low_energy, travel, other
+  note          String?
+  createdAt     DateTime @default(now())
+
+  // Relations
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])  // One log per habit per day
+  @@index([userId, date])
+  @@index([habitId])
+}
+
+// ─────────────────────────────────────────
+// DAILY CHECK-IN (Mood + Energy + Sleep)
+// ─────────────────────────────────────────
+model DailyCheckin {
+  id          String   @id @default(cuid())
+  userId      String
+  date        DateTime @db.Date
+  mood        String   // happy, neutral, stressed, tired, excited
+  energyLevel Int      // 1-10
+  sleepHours  Float    // e.g. 7.5
+  note        String?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])  // One check-in per user per day
+  @@index([userId, date])
+}
+
+// ─────────────────────────────────────────
+// GOAL
+// ─────────────────────────────────────────
+model Goal {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  targetDate  DateTime?
+  status      String    @default("active") // active, completed, abandoned
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalHabits GoalHabit[]
+
+  @@index([userId])
+  @@index([userId, status])
+}
+
+// ─────────────────────────────────────────
+// GOAL ↔ HABIT LINK (Many-to-Many)
+// ─────────────────────────────────────────
+model GoalHabit {
+  id        String   @id @default(cuid())
+  goalId    String
+  habitId   String
+  createdAt DateTime @default(now())
+
+  // Relations
+  goal  Goal  @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, habitId])
+}
+
+// ─────────────────────────────────────────
+// CORRELATION (Engine output)
+// ─────────────────────────────────────────
+model Correlation {
+  id              String   @id @default(cuid())
+  userId          String
+  factorA         String   // e.g. "sleep", "mood", "energy", or habitId
+  factorB         String   // e.g. habitId
+  correlationScore Float   // -1.0 to 1.0 (Pearson coefficient)
+  confidence      Float    // 0.0 to 1.0
+  dataPoints      Int      // Number of days used in calculation
+  insight         String   // Human-readable: "Coding improves 72% when sleep > 7h"
+  computedAt      DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, factorA, factorB])
+}
+
+// ─────────────────────────────────────────
+// WEEKLY REPORT (AI Generated)
+// ─────────────────────────────────────────
+model WeeklyReport {
+  id               String   @id @default(cuid())
+  userId           String
+  weekStartDate    DateTime @db.Date
+  weekEndDate      DateTime @db.Date
+  productivityScore Int     // 0-100
+  bestHabit        String?
+  weakestHabit     String?
+  keyInsight       String?
+  recommendation   String?
+  fullReportJson   Json?    // Full AI response stored as JSON
+  emailSentAt      DateTime?
+  createdAt        DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStartDate])
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────
+// PREDICTION (Risk score per habit)
+// ─────────────────────────────────────────
+model Prediction {
+  id          String   @id @default(cuid())
+  userId      String
+  habitId     String
+  date        DateTime @db.Date
+  riskScore   Int      // 0-100 (higher = more likely to fail)
+  riskLevel   String   // low, medium, high, critical
+  riskFactors Json     // Array of reasons e.g. ["low sleep", "low energy"]
+  computedAt  DateTime @default(now())
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, habitId, date])
+  @@index([userId, date])
+}
