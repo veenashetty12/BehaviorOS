@@ -14,6 +14,7 @@ const steps = [
     title: "60-Second Daily Check-in",
     desc: "Log your sleep, energy, and mood in under a minute. No journaling, no fluff — just the 3 signals that predict everything.",
     accent: "from-indigo-500 to-violet-500",
+    iconColor: "text-indigo-400",
     glow: "rgba(99,102,241,0.3)",
     tag: "Every morning",
   },
@@ -27,6 +28,7 @@ const steps = [
     title: "BehaviorOS Detects Patterns",
     desc: "Our Correlation Engine runs Pearson analysis across all your data — finding which habits fuel each other and which ones kill your momentum.",
     accent: "from-violet-500 to-purple-500",
+    iconColor: "text-violet-400",
     glow: "rgba(124,58,237,0.3)",
     tag: "Runs in background",
   },
@@ -40,6 +42,7 @@ const steps = [
     title: "Predictions + AI Coaching",
     desc: "Wake up knowing your habit risk score before the day starts. GPT-4 delivers a weekly coaching report with your #1 next action.",
     accent: "from-purple-500 to-pink-500",
+    iconColor: "text-purple-400",
     glow: "rgba(168,85,247,0.3)",
     tag: "Every Sunday + daily",
   },
@@ -50,7 +53,7 @@ export default function HowItWorks() {
   const inView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="how" className="px-6 py-28 border-t border-white/5 relative overflow-hidden">
+    <section id="how" className="px-4 sm:px-6 py-16 sm:py-28 border-t border-white/5 relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
         style={{ background: "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)" }}
@@ -104,10 +107,10 @@ export default function HowItWorks() {
             />
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid md:grid-cols-3 gap-4 md:gap-8">
             {steps.map((step, i) => (
+              <div key={step.number} className="relative">
               <motion.div
-                key={step.number}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -115,7 +118,7 @@ export default function HowItWorks() {
                 className="relative group"
               >
                 {/* Step card */}
-                <div className="relative rounded-2xl border border-white/8 bg-white/[0.02] p-6 h-full transition-all duration-300 hover:border-white/15 card-shine overflow-hidden">
+                <div className="relative rounded-2xl border border-white/8 bg-white/[0.02] p-5 sm:p-6 h-full transition-all duration-300 hover:border-white/15 card-shine overflow-hidden touch-manipulation">
                   {/* Hover glow */}
                   <div
                     className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
@@ -131,13 +134,13 @@ export default function HowItWorks() {
 
                   {/* Icon */}
                   <div
-                    className="relative z-10 w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+                    className="relative z-10 w-12 h-12 rounded-xl flex items-center justify-center mb-3"
                     style={{
                       background: `linear-gradient(135deg, ${step.glow} 0%, transparent 100%)`,
                       border: "1px solid rgba(255,255,255,0.08)",
                     }}
                   >
-                    <div className={`bg-gradient-to-br ${step.accent} bg-clip-text text-transparent`}>
+                    <div className={step.iconColor}>
                       {step.icon}
                     </div>
                   </div>
@@ -168,6 +171,7 @@ export default function HowItWorks() {
                   {i + 1}
                 </motion.div>
               </motion.div>
+              </div>
             ))}
           </div>
         </div>

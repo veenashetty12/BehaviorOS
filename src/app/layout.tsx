@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
+import MobileTouchGlow from "@/components/ui/MobileTouchGlow";
 
 export const metadata: Metadata = {
   title: "BehaviorOS — Personal Behavior Intelligence Platform",
@@ -16,7 +17,11 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en">
-        <body>{children}</body>
+        <body>
+          {/* Mobile touch glow — follows finger like a cursor effect */}
+          <MobileTouchGlow />
+          {children}
+        </body>
       </html>
     </ClerkProvider>
   );

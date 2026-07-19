@@ -46,7 +46,7 @@ const tiers = [
 
 export default function Pricing() {
   return (
-    <section id="pricing" className="px-6 py-28 border-t border-white/5 relative overflow-hidden">
+    <section id="pricing" className="px-4 sm:px-6 py-16 sm:py-28 border-t border-white/5 relative overflow-hidden">
       {/* Background glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full pointer-events-none"
@@ -76,7 +76,7 @@ export default function Pricing() {
         </div>
 
         {/* Cards */}
-        <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-5 md:gap-6 items-start max-w-2xl mx-auto">
           {tiers.map((tier, i) => (
             <motion.div
               key={tier.name}
@@ -84,10 +84,10 @@ export default function Pricing() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className={`relative rounded-2xl p-8 overflow-hidden ${
+              className={`relative rounded-2xl flex flex-col touch-manipulation ${
                 tier.highlight
-                  ? "border border-indigo-500/30 bg-gradient-to-b from-indigo-500/8 to-violet-500/4"
-                  : "border border-white/10 bg-white/[0.02]"
+                  ? "border border-indigo-500/30 bg-gradient-to-b from-indigo-500/8 to-violet-500/4 pt-10 sm:pt-14 p-6 sm:p-8 order-first md:order-last"
+                  : "border border-white/10 bg-white/[0.02] p-6 sm:p-8 order-last md:order-first"
               }`}
             >
               {/* Rotating gradient border for Pro */}
@@ -116,7 +116,7 @@ export default function Pricing() {
 
               {/* Trial badge for Pro */}
               {tier.highlight && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                <div className="absolute -top-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
                   <div className="px-4 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-full text-xs font-semibold whitespace-nowrap shadow-xl shadow-indigo-600/30 flex items-center gap-1.5">
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
@@ -143,7 +143,7 @@ export default function Pricing() {
               </div>
 
               {/* Features */}
-              <ul className="space-y-3 mb-8 relative z-10">
+              <ul className="space-y-3 mb-8 relative z-10 flex-1">
                 {tier.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 text-sm text-white/65">
                     <span className={`mt-0.5 flex-shrink-0 ${tier.highlight ? "text-indigo-400" : "text-emerald-400"}`}>✓</span>
@@ -162,7 +162,7 @@ export default function Pricing() {
               <Link
                 href={tier.href}
                 id={`pricing-${tier.name.toLowerCase()}-cta`}
-                className={`relative z-10 block text-center py-3.5 rounded-xl font-semibold text-sm transition-all duration-300 ${
+                className={`relative z-10 flex items-center justify-center min-h-[48px] text-center py-3.5 rounded-xl font-semibold text-sm transition-all duration-300 touch-manipulation ${
                   tier.highlight
                     ? "btn-shimmer bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-600/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5"
                     : "border border-white/12 hover:border-white/22 hover:bg-white/5 hover:-translate-y-0.5"

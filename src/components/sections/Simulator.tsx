@@ -149,7 +149,7 @@ export default function Simulator() {
   const dashOffset = circumference * (1 - clampedScore / 100);
 
   return (
-    <section id="demo" className="px-6 py-28 border-t border-white/5 relative overflow-hidden">
+    <section id="demo" className="px-4 sm:px-6 py-16 sm:py-28 border-t border-white/5 relative overflow-hidden">
       {/* Background radial glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full pointer-events-none transition-all duration-1000"
@@ -187,17 +187,18 @@ export default function Simulator() {
             transition={{ delay: 0.2 }}
             className="text-white/35 text-sm"
           >
-            Move the sliders. This is exactly how BehaviorOS works every day.
+            <span className="hidden sm:inline">Move the sliders. This is exactly how BehaviorOS works every day.</span>
+            <span className="sm:hidden">Drag the sliders below to see your real-time behavior score.</span>
           </motion.p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 items-start">
+        <div className="grid md:grid-cols-2 gap-6 md:gap-8 items-start">
           {/* Controls */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="space-y-7"
+            className="space-y-5 sm:space-y-7 order-2 md:order-1"
           >
             {/* Sleep */}
             <div>
@@ -243,7 +244,7 @@ export default function Simulator() {
                   <button
                     key={m}
                     onClick={() => setMood(m)}
-                    className={`text-sm py-2.5 px-3 rounded-xl border transition-all duration-200 text-left ${
+                    className={`text-sm py-3 px-3 rounded-xl border transition-all duration-200 text-left min-h-[48px] touch-manipulation ${
                       mood === m
                         ? "border-indigo-500/60 bg-indigo-500/15 text-white shadow-lg shadow-indigo-500/10"
                         : "border-white/8 bg-white/3 text-white/50 hover:bg-white/6 hover:border-white/15"
@@ -256,19 +257,20 @@ export default function Simulator() {
             </div>
 
             {/* Exercise toggle */}
-            <div className="flex items-center justify-between p-4 rounded-xl border border-white/8 bg-white/3 hover:border-white/12 transition-colors">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-white/8 bg-white/3 hover:border-white/12 transition-colors touch-manipulation">
               <div>
                 <p className="text-sm font-medium text-white/70">🏃 Exercise today?</p>
                 <p className="text-xs text-white/30 mt-0.5">+15 points to behavior score</p>
               </div>
               <button
                 onClick={() => setExercise(!exercise)}
-                className={`relative w-11 h-6 rounded-full transition-all duration-300 ${
+                aria-label="Toggle exercise"
+                className={`relative w-12 h-7 rounded-full transition-all duration-300 flex-shrink-0 ${
                   exercise ? "bg-indigo-600 shadow-lg shadow-indigo-600/30" : "bg-white/10"
                 }`}
               >
                 <span
-                  className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-300 shadow-sm ${
+                  className={`absolute top-1 w-5 h-5 rounded-full bg-white transition-all duration-300 shadow-sm ${
                     exercise ? "left-6" : "left-1"
                   }`}
                 />
@@ -281,11 +283,11 @@ export default function Simulator() {
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="space-y-5"
+            className="space-y-4 sm:space-y-5 order-1 md:order-2"
           >
             {/* Score ring */}
             <div
-              className={`relative rounded-2xl border p-8 text-center transition-all duration-700 ${config.bg}`}
+              className={`relative rounded-2xl border p-5 sm:p-8 text-center transition-all duration-700 ${config.bg}`}
               style={{ boxShadow: `0 0 40px ${config.glow}, inset 0 0 40px ${config.glow}20` }}
             >
               <p className="text-xs text-white/30 uppercase tracking-widest mb-5 font-medium">
@@ -295,11 +297,11 @@ export default function Simulator() {
               <div className="relative inline-flex items-center justify-center mb-4">
                 {/* Pulse ring behind */}
                 <div
-                  className="absolute w-[130px] h-[130px] rounded-full animate-pulse-ring"
+                  className="absolute w-[140px] h-[140px] sm:w-[130px] sm:h-[130px] rounded-full animate-pulse-ring"
                   style={{ border: `1px solid ${config.color}30` }}
                 />
 
-                <svg width="130" height="130" className="-rotate-90">
+                <svg width="140" height="140" viewBox="0 0 130 130" className="-rotate-90 sm:w-[130px] sm:h-[130px]">
                   {/* Background track */}
                   <circle cx="65" cy="65" r="52" fill="none" stroke="#1e1b4b" strokeWidth="9" />
                   {/* Gradient definition */}

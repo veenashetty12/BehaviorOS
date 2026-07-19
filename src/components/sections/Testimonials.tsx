@@ -52,7 +52,7 @@ function Stars({ count }: { count: number }) {
 
 export default function Testimonials() {
   return (
-    <section className="px-6 py-28 border-t border-white/5 relative overflow-hidden">
+    <section className="px-4 sm:px-6 py-16 sm:py-28 border-t border-white/5 relative overflow-hidden">
       {/* Background */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none"
         style={{ background: "radial-gradient(ellipse, rgba(99,102,241,0.06) 0%, transparent 70%)" }}
@@ -86,7 +86,7 @@ export default function Testimonials() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="flex items-center justify-center gap-8 mt-6"
+            className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 mt-6"
           >
             {[
               { value: "2,400+", label: "Active users" },
@@ -102,7 +102,7 @@ export default function Testimonials() {
         </div>
 
         {/* Testimonial cards */}
-        <div className="grid md:grid-cols-3 gap-5">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {testimonials.map((t, i) => (
             <motion.div
               key={t.name}

@@ -222,25 +222,32 @@ function NodeMesh({
   );
 }
 
-// CSS fallback
+// CSS fallback — shown on mobile instead of WebGL
 function NeuralNetworkFallback() {
   return (
-    <div className="relative w-full h-full flex items-center justify-center">
-      <div className="absolute inset-0 bg-gradient-radial from-indigo-600/15 via-transparent to-transparent" />
-      {[0, 1, 2, 3].map((i) => (
+    <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
+      {/* Ambient gradient only — no spinning elements that can jank on Android */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 40%, rgba(99,102,241,0.12) 0%, rgba(124,58,237,0.06) 40%, transparent 70%)",
+        }}
+      />
+      {/* Subtle static concentric rings */}
+      {[120, 240, 360].map((size, i) => (
         <div
           key={i}
-          className="absolute rounded-full border border-indigo-500/20"
+          className="absolute rounded-full border border-indigo-500/10"
           style={{
-            width: `${(i + 1) * 100}px`,
-            height: `${(i + 1) * 100}px`,
-            animation: `spin ${8 + i * 4}s linear infinite ${i % 2 === 0 ? "" : "reverse"}`,
-            opacity: 0.5 - i * 0.1,
-            boxShadow: i === 0 ? "0 0 20px rgba(99,102,241,0.2)" : "none",
+            width: `${size}px`,
+            height: `${size}px`,
+            opacity: 0.4 - i * 0.1,
           }}
         />
       ))}
-      <div className="relative z-10 w-4 h-4 rounded-full bg-indigo-500 shadow-lg shadow-indigo-500/60 animate-pulse" />
+      {/* Single soft pulsing center dot */}
+      <div className="relative z-10 w-3 h-3 rounded-full bg-indigo-500/60 animate-pulse" />
     </div>
   );
 }
@@ -250,7 +257,9 @@ interface NeuralSceneProps {
 }
 
 export default function NeuralScene({ canRender3D }: NeuralSceneProps) {
-  if (!canRender3D) return <NeuralNetworkFallback />;
+  // Hard guard: never render WebGL canvas on mobile/touch devices
+  const isMobileScreen = typeof window !== "undefined" && window.innerWidth < 768;
+  if (!canRender3D || isMobileScreen) return <NeuralNetworkFallback />;
 
   return (
     <Canvas

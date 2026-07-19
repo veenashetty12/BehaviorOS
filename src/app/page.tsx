@@ -7,6 +7,7 @@ import MarqueeStrip from "@/components/sections/MarqueeStrip";
 import HowItWorks from "@/components/sections/HowItWorks";
 import BentoGrid from "@/components/sections/BentoGrid";
 import Testimonials from "@/components/sections/Testimonials";
+import FAQ from "@/components/sections/FAQ";
 import Pricing from "@/components/sections/Pricing";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -35,10 +36,11 @@ export default function HomePage() {
       <Simulator />
       <BentoGrid />
       <Testimonials />
+      <FAQ />
       <Pricing />
 
       {/* Final CTA — full width gradient panel */}
-      <section className="relative px-6 py-36 overflow-hidden border-t border-white/5">
+      <section className="relative px-4 sm:px-6 py-20 sm:py-36 overflow-hidden border-t border-white/5">
         {/* Background mesh */}
         <div className="absolute inset-0 pointer-events-none">
           <div
@@ -78,7 +80,7 @@ export default function HomePage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-[1.1]"
+            className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-[1.1]"
           >
             Your habits have patterns.
             <br />
@@ -122,17 +124,20 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/5 px-6 py-12">
+      <footer className="border-t border-white/5 px-4 sm:px-6 py-10 sm:py-12">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row items-start justify-between gap-8 mb-10">
             {/* Brand */}
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold shadow-lg shadow-indigo-600/30">
-                  B
+              <div className="flex items-center gap-2.5 mb-3">
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-xl bg-indigo-500/40 blur-md scale-110" />
+                  <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 via-indigo-500 to-violet-600 flex items-center justify-center text-xs font-black shadow-lg shadow-indigo-600/40">
+                    B
+                  </div>
                 </div>
-                <span className="text-sm font-semibold">
-                  Behavior<span className="text-indigo-400">OS</span>
+                <span className="text-sm font-bold">
+                  Behavior<span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">OS</span>
                 </span>
               </div>
               <p className="text-xs text-white/25 max-w-[220px] leading-relaxed">
@@ -141,7 +146,7 @@ export default function HomePage() {
             </div>
 
             {/* Links */}
-            <div className="grid grid-cols-2 gap-x-16 gap-y-2 text-xs text-white/30">
+            <div className="grid grid-cols-2 gap-x-12 sm:gap-x-16 gap-y-3 text-xs text-white/30">
               {[
                 { label: "Features", href: "#features" },
                 { label: "How it works", href: "#how" },
@@ -157,7 +162,7 @@ export default function HomePage() {
             </div>
 
             {/* Social */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 md:self-start">
               {[
                 {
                   label: "GitHub",

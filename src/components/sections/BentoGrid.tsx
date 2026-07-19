@@ -103,7 +103,7 @@ const features = [
 
 export default function BentoGrid() {
   return (
-    <section id="features" className="px-6 py-28 border-t border-white/5">
+    <section id="features" className="px-4 sm:px-6 py-16 sm:py-28 border-t border-white/5">
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="text-center mb-14">
@@ -128,7 +128,7 @@ export default function BentoGrid() {
         </div>
 
         {/* Bento grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
@@ -137,7 +137,9 @@ export default function BentoGrid() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className={`group relative rounded-2xl border border-white/8 ${f.border} bg-gradient-to-br ${f.accent} p-6 transition-all duration-300 cursor-default ${f.span} card-shine overflow-hidden`}
+              className={`group relative rounded-2xl border border-white/8 ${f.border} bg-gradient-to-br ${f.accent} p-5 sm:p-6 transition-all duration-300 cursor-default touch-manipulation ${
+                f.span === "col-span-1 md:col-span-2" ? "col-span-1 sm:col-span-2" : "col-span-1"
+              } card-shine overflow-hidden`}
             >
               {/* Hover glow */}
               <div

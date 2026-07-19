@@ -25,10 +25,10 @@ const sentence = {
 
 const wordAnim = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] } },
 };
 
-// Floating stat chip component
+// Floating stat chip component — desktop only
 function StatChip({
   emoji,
   text,
@@ -54,8 +54,37 @@ function StatChip({
   );
 }
 
+// Mobile-only horizontal stats strip
+function MobileStatsStrip() {
+  const stats = [
+    { emoji: "🔥", label: "82-day streak", color: "text-orange-400" },
+    { emoji: "⚡", label: "+15 pts today", color: "text-indigo-400" },
+    { emoji: "🧠", label: "AI insight ready", color: "text-violet-400" },
+    { emoji: "📈", label: "82% accuracy", color: "text-emerald-400" },
+  ];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 1.0, duration: 0.5 }}
+      className="lg:hidden flex items-center gap-2 overflow-x-auto pb-1 mt-6 mb-2 scrollbar-hide"
+      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+    >
+      {stats.map((s, i) => (
+        <div
+          key={i}
+          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-white/65"
+        >
+          <span>{s.emoji}</span>
+          <span className={s.color}>{s.label}</span>
+        </div>
+      ))}
+    </motion.div>
+  );
+}
+
 export default function Hero() {
-  const { canRender3D } = useDeviceCapability();
+  const { canRender3D, isMobile } = useDeviceCapability();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -102,13 +131,15 @@ export default function Hero() {
         />
       </div>
 
-      {/* 3D Scene layer */}
-      <motion.div
-        style={{ opacity: sceneOpacity, scale: sceneScale }}
-        className="absolute inset-0 pointer-events-none"
-      >
-        <NeuralScene canRender3D={canRender3D} />
-      </motion.div>
+      {/* 3D Scene layer — desktop only, never loads on mobile */}
+      {!isMobile && (
+        <motion.div
+          style={{ opacity: sceneOpacity, scale: sceneScale }}
+          className="absolute inset-0 pointer-events-none"
+        >
+          <NeuralScene canRender3D={canRender3D} />
+        </motion.div>
+      )}
 
       {/* Floating stat chips */}
       <StatChip emoji="🔥" text="82 streak · Peak day" className="-left-4 top-[38%]" delay={1.2} />
@@ -118,7 +149,7 @@ export default function Hero() {
       {/* Text content */}
       <motion.div
         style={{ y: textY }}
-        className="relative z-10 text-center px-6 max-w-4xl mx-auto pt-24"
+        className="relative z-10 text-center px-5 w-full max-w-2xl mx-auto pt-24 overflow-hidden"
       >
         {/* Beta badge */}
         <motion.div
@@ -139,7 +170,7 @@ export default function Hero() {
           variants={sentence}
           initial="hidden"
           animate="visible"
-          className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
+          className="text-[1.7rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.15] mb-6 w-full"
         >
           <motion.span variants={wordAnim}>Understand </motion.span>
           <motion.span variants={wordAnim} className="text-shimmer">
@@ -157,7 +188,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.75, duration: 0.55 }}
-          className="text-base md:text-lg text-white/45 max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="text-sm md:text-lg text-white/45 w-full mx-auto mb-10 leading-relaxed"
         >
           BehaviorOS correlates your sleep, energy, and mood to reveal the hidden
           patterns behind your habits — then predicts failure before it happens.
@@ -168,23 +199,26 @@ export default function Hero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.95, duration: 0.5 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto"
         >
           <Link
             href="/sign-up"
             id="hero-primary-cta"
-            className="btn-shimmer group w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-xl font-semibold text-base transition-all duration-300 shadow-xl shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:-translate-y-1"
+            className="btn-shimmer group w-full sm:w-auto min-h-[48px] px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-xl font-semibold text-base transition-all duration-300 shadow-xl shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:-translate-y-1 flex items-center justify-center touch-manipulation"
           >
             <span className="relative z-10">Start for free →</span>
           </Link>
           <a
             href="#demo"
             id="hero-secondary-cta"
-            className="group w-full sm:w-auto px-8 py-3.5 bg-white/5 hover:bg-white/10 border border-white/12 hover:border-white/25 rounded-xl font-medium text-base transition-all duration-300 hover:-translate-y-0.5"
+            className="group w-full sm:w-auto min-h-[48px] px-8 py-3.5 bg-white/5 hover:bg-white/10 border border-white/12 hover:border-white/25 rounded-xl font-medium text-base transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center touch-manipulation"
           >
             See it in action
           </a>
         </motion.div>
+
+        {/* Mobile stats strip */}
+        <MobileStatsStrip />
 
         {/* Social proof micro-strip */}
         <motion.div
