@@ -25,8 +25,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
       </svg>
     ),
-    title: "Weekly AI Reports",
-    desc: "Every Sunday, GPT-4 analyzes your week and delivers a personalized coaching report with your #1 next action.",
+    title: "Weekly Intelligence Reports",
+    desc: "Every Sunday, our behavioral engine analyzes your week and generates an actionable insight report with your #1 priority fix.",
     tag: "Pro",
     span: "col-span-1",
     accent: "from-violet-500/12 to-purple-500/6",
@@ -103,7 +103,7 @@ const features = [
 
 export default function BentoGrid() {
   return (
-    <section id="features" className="px-6 py-28 border-t border-white/5">
+    <section id="features" className="px-6 py-28 border-t border-slate-200 dark:border-white/5">
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="text-center mb-14">
@@ -111,7 +111,7 @@ export default function BentoGrid() {
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-xs text-indigo-400 uppercase tracking-widest font-medium mb-3"
+            className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-semibold mb-3"
           >
             Platform capabilities
           </motion.p>
@@ -120,10 +120,10 @@ export default function BentoGrid() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl font-bold tracking-tight"
+            className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white"
           >
             Built for people who want answers,{" "}
-            <span className="text-white/40">not just streaks</span>
+            <span className="text-slate-400 dark:text-white/40">not just streaks</span>
           </motion.h2>
         </div>
 
@@ -137,11 +137,14 @@ export default function BentoGrid() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className={`group relative rounded-2xl border border-white/8 ${f.border} bg-gradient-to-br ${f.accent} p-6 transition-all duration-300 cursor-default ${f.span} card-shine overflow-hidden`}
+              className={`group relative rounded-3xl border border-slate-200 dark:border-white/[0.08] ${f.border} bg-white dark:bg-[#121422] p-6 sm:p-7 transition-all duration-300 cursor-default ${f.span} card-shine overflow-hidden shadow-sm hover:shadow-xl dark:shadow-none`}
             >
+              {/* Subtle ambient accent tint */}
+              <div className={`absolute inset-0 bg-gradient-to-br ${f.accent} opacity-30 pointer-events-none`} />
+
               {/* Hover glow */}
               <div
-                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                 style={{ background: `radial-gradient(circle at 30% 0%, ${f.glow} 0%, transparent 60%)` }}
               />
 
@@ -149,7 +152,7 @@ export default function BentoGrid() {
                 <div className="flex items-start justify-between mb-5">
                   {/* SVG icon box */}
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center border border-white/8 ${f.iconColor} transition-all duration-300 group-hover:scale-110 group-hover:border-white/15`}
+                    className={`w-10 h-10 rounded-2xl flex items-center justify-center border border-slate-200 dark:border-white/8 ${f.iconColor} transition-all duration-300 group-hover:scale-110 shadow-xs`}
                     style={{ background: `${f.glow}` }}
                   >
                     {f.icon}
@@ -158,19 +161,19 @@ export default function BentoGrid() {
                   <div className="flex items-center gap-2">
                     {/* Live indicator for free card */}
                     {f.liveEl === "active" && (
-                      <span className="flex items-center gap-1 text-[10px] font-medium text-emerald-400">
+                      <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                         <span className="relative flex h-1.5 w-1.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
                         </span>
                         Live
                       </span>
                     )}
                     <span
-                      className={`text-xs px-2.5 py-1 rounded-full font-medium border ${
+                      className={`text-xs px-2.5 py-1 rounded-full font-semibold border ${
                         f.tag === "Pro"
-                          ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/25"
-                          : "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
+                          ? "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
                       }`}
                     >
                       {f.tag}
@@ -178,10 +181,10 @@ export default function BentoGrid() {
                   </div>
                 </div>
 
-                <h3 className="font-semibold text-base mb-2 group-hover:text-white transition-colors duration-200">
+                <h3 className="font-bold text-base mb-2 text-slate-900 dark:text-white transition-colors duration-200">
                   {f.title}
                 </h3>
-                <p className="text-sm text-white/40 leading-relaxed group-hover:text-white/60 transition-colors duration-200">
+                <p className="text-sm text-slate-600 dark:text-white/50 leading-relaxed transition-colors duration-200">
                   {f.desc}
                 </p>
               </div>

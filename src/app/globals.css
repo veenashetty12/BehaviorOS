@@ -5,11 +5,29 @@
 @tailwind utilities;
 
 :root {
-  --background: #08080f;
-  --foreground: #f4f4f5;
+  --background: #090a12;
+  --foreground: #f8fafc;
+  --card-bg: #121422;
+  --card-elevated: #1a1d33;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-hover: #1e223d;
+  --muted-text: #94a3b8;
+  --subtle-text: #64748b;
   --indigo: #6366f1;
-  --violet: #7c3aed;
-  --glow-indigo: rgba(99, 102, 241, 0.4);
+  --violet: #8b5cf6;
+  --glow-indigo: rgba(99, 102, 241, 0.25);
+}
+
+html.light {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card-bg: #ffffff;
+  --card-elevated: #f1f5f9;
+  --card-border: rgba(0, 0, 0, 0.08);
+  --card-hover: #f1f5f9;
+  --muted-text: #64748b;
+  --subtle-text: #94a3b8;
+  --glow-indigo: rgba(99, 102, 241, 0.15);
 }
 
 * {
@@ -24,19 +42,27 @@ body {
   font-family: "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Headings use Outfit */
-h1, h2, h3 {
+h1, h2, h3, h4, h5, h6 {
   font-family: "Outfit", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 
-/* Premium scrollbar */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #08080f; }
+/* Premium adaptive scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #6366f1, #7c3aed);
-  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
 }
 
 /* ─── Keyframes ─────────────────────────────────────── */

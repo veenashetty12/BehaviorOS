@@ -185,7 +185,7 @@ export default function Simulator() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-white/35 text-sm"
+            className="text-slate-500 dark:text-white/40 text-sm font-medium"
           >
             Move the sliders. This is exactly how BehaviorOS works every day.
           </motion.p>
@@ -202,8 +202,8 @@ export default function Simulator() {
             {/* Sleep */}
             <div>
               <div className="flex justify-between items-center mb-3">
-                <label className="text-sm font-medium text-white/70">😴 Sleep last night</label>
-                <span className="text-sm font-bold text-indigo-300 tabular-nums">{sleep}h</span>
+                <label className="text-sm font-semibold text-slate-800 dark:text-white/80">😴 Sleep last night</label>
+                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-300 tabular-nums">{sleep}h</span>
               </div>
               <input
                 type="range" min={3} max={10} step={0.5}
@@ -212,7 +212,7 @@ export default function Simulator() {
                 className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
                 style={{ background: `linear-gradient(to right, #6366f1 ${((sleep - 3) / 7) * 100}%, #1e1b4b ${((sleep - 3) / 7) * 100}%)` }}
               />
-              <div className="flex justify-between text-xs text-white/20 mt-1">
+              <div className="flex justify-between text-xs text-slate-400 dark:text-white/30 font-medium mt-1">
                 <span>3h</span><span>10h</span>
               </div>
             </div>
@@ -220,8 +220,8 @@ export default function Simulator() {
             {/* Energy */}
             <div>
               <div className="flex justify-between items-center mb-3">
-                <label className="text-sm font-medium text-white/70">⚡ Energy level</label>
-                <span className="text-sm font-bold text-indigo-300 tabular-nums">{energy}/10</span>
+                <label className="text-sm font-semibold text-slate-800 dark:text-white/80">⚡ Energy level</label>
+                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-300 tabular-nums">{energy}/10</span>
               </div>
               <input
                 type="range" min={1} max={10} step={1}
@@ -230,23 +230,23 @@ export default function Simulator() {
                 className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
                 style={{ background: `linear-gradient(to right, #6366f1 ${(energy / 10) * 100}%, #1e1b4b ${(energy / 10) * 100}%)` }}
               />
-              <div className="flex justify-between text-xs text-white/20 mt-1">
+              <div className="flex justify-between text-xs text-slate-400 dark:text-white/30 font-medium mt-1">
                 <span>Exhausted</span><span>Energized</span>
               </div>
             </div>
 
             {/* Mood */}
             <div>
-              <label className="text-sm font-medium text-white/70 block mb-3">🧠 Mood</label>
+              <label className="text-sm font-semibold text-slate-800 dark:text-white/80 block mb-3">🧠 Mood</label>
               <div className="grid grid-cols-2 gap-2">
                 {Object.keys(moodColors).map((m) => (
                   <button
                     key={m}
                     onClick={() => setMood(m)}
-                    className={`text-sm py-2.5 px-3 rounded-xl border transition-all duration-200 text-left ${
+                    className={`text-sm py-2.5 px-3 rounded-xl border transition-all duration-200 text-left font-medium ${
                       mood === m
-                        ? "border-indigo-500/60 bg-indigo-500/15 text-white shadow-lg shadow-indigo-500/10"
-                        : "border-white/8 bg-white/3 text-white/50 hover:bg-white/6 hover:border-white/15"
+                        ? "border-indigo-500/80 bg-indigo-500/20 text-white shadow-lg shadow-indigo-500/10"
+                        : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422] text-slate-700 dark:text-white/70 hover:bg-slate-50 dark:hover:bg-[#1a1d33] hover:border-slate-300 dark:hover:border-white/15"
                     }`}
                   >
                     {m}
@@ -256,10 +256,10 @@ export default function Simulator() {
             </div>
 
             {/* Exercise toggle */}
-            <div className="flex items-center justify-between p-4 rounded-xl border border-white/8 bg-white/3 hover:border-white/12 transition-colors">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422] hover:border-slate-300 dark:hover:border-white/15 transition-colors">
               <div>
-                <p className="text-sm font-medium text-white/70">🏃 Exercise today?</p>
-                <p className="text-xs text-white/30 mt-0.5">+15 points to behavior score</p>
+                <p className="text-sm font-medium text-slate-800 dark:text-white/80">🏃 Exercise today?</p>
+                <p className="text-xs text-slate-500 dark:text-[#94a3b8] mt-0.5">+15 points to behavior score</p>
               </div>
               <button
                 onClick={() => setExercise(!exercise)}
@@ -288,7 +288,7 @@ export default function Simulator() {
               className={`relative rounded-2xl border p-8 text-center transition-all duration-700 ${config.bg}`}
               style={{ boxShadow: `0 0 40px ${config.glow}, inset 0 0 40px ${config.glow}20` }}
             >
-              <p className="text-xs text-white/30 uppercase tracking-widest mb-5 font-medium">
+              <p className="text-xs text-slate-500 dark:text-white/40 uppercase tracking-widest mb-5 font-bold">
                 Today&apos;s Behavior Score
               </p>
 
@@ -301,7 +301,7 @@ export default function Simulator() {
 
                 <svg width="130" height="130" className="-rotate-90">
                   {/* Background track */}
-                  <circle cx="65" cy="65" r="52" fill="none" stroke="#1e1b4b" strokeWidth="9" />
+                  <circle cx="65" cy="65" r="52" fill="none" stroke="currentColor" className="text-slate-200 dark:text-[#1e1b4b]" strokeWidth="9" />
                   {/* Gradient definition */}
                   <defs>
                     <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -329,7 +329,7 @@ export default function Simulator() {
 
                 <div className="absolute text-center">
                   <AnimatedScore target={clampedScore} color={config.color} />
-                  <div className="text-xs text-white/30">/100</div>
+                  <div className="text-xs text-slate-400 dark:text-white/40 font-semibold">/100</div>
                 </div>
               </div>
 
@@ -345,8 +345,8 @@ export default function Simulator() {
             </div>
 
             {/* AI Insights */}
-            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-5 space-y-3">
-              <p className="text-xs text-white/30 uppercase tracking-widest font-medium flex items-center gap-2">
+            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422] p-5 space-y-3 shadow-sm dark:shadow-none">
+              <p className="text-xs text-slate-500 dark:text-[#94a3b8] uppercase tracking-widest font-semibold flex items-center gap-2">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-400" />
@@ -365,9 +365,9 @@ export default function Simulator() {
                   {insights[tier].map((insight, i) => (
                     <div
                       key={i}
-                      className="flex items-start gap-2.5 text-sm text-white/60 leading-relaxed"
+                      className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-white/70 leading-relaxed font-medium"
                     >
-                      <span className="text-indigo-400 mt-0.5 flex-shrink-0">→</span>
+                      <span className="text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0">→</span>
                       {insight}
                     </div>
                   ))}

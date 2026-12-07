@@ -1,6 +1,5 @@
 // BehaviorOS — Prisma Schema
 // Database: PostgreSQL (Neon)
-// ORM: Prisma
 
 generator client {
   provider = "prisma-client-js"
@@ -15,37 +14,52 @@ datasource db {
 // USER
 // ─────────────────────────────────────────
 model User {
-  id        String   @id @default(cuid())
-  clerkId   String   @unique  // Clerk user ID
+  id        String   @id // Clerk user ID (clerkId)
   email     String   @unique
   name      String?
+  timezone  String   @default("Asia/Kolkata")
+  plan      String   @default("free") // "free" | "pro" | "trial"
+  emailReports  Boolean @default(true)
+  dailyReminder Boolean @default(false)
+  onboardingCompleted Boolean @default(false)
+  trialStartedAt DateTime? // 7-day trial start timestamp
+  trialEndsAt    DateTime? // 7-day trial expiry
+  referralCode   String?   @unique // Unique invite code
+  referredBy     String?   // Referral code of inviter
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  deletedAt DateTime? // Soft delete — 30-day grace
 
   // Relations
-  habits        Habit[]
-  checkins      DailyCheckin[]
-  goals         Goal[]
-  correlations  Correlation[]
-  weeklyReports WeeklyReport[]
-  predictions   Prediction[]
+  habits            Habit[]
+  checkins          DailyCheckin[]
+  goals             Goal[]
+  correlations      Correlation[]
+  weeklyReports     WeeklyReport[]
+  predictions       Prediction[]
+  payments          Payment[]
+  pushSubscriptions PushSubscription[]
 
-  @@index([clerkId])
+  @@index([email])
 }
 
 // ─────────────────────────────────────────
 // HABIT
 // ─────────────────────────────────────────
 model Habit {
-  id          String      @id @default(cuid())
+  id          String   @id @default(cuid())
   userId      String
   name        String
-  category    String      // study, fitness, health, coding, reading, other
-  frequency   String      // daily, weekdays, weekends, custom
-  targetTime  String?     // e.g. "morning", "evening"
-  isArchived  Boolean     @default(false)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  category    String   // health, learning, productivity, mindfulness, other
+  habitType   String   @default("good") // good | bad
+  frequency   String   @default("daily") // daily, weekdays, weekends, custom
+  targetTime  String?  // morning, afternoon, evening, night
+  color       String   @default("#6366f1")
+  emoji       String?
+  icon        String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   // Relations
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -55,6 +69,7 @@ model Habit {
 
   @@index([userId])
   @@index([userId, isArchived])
+  @@index([userId, habitType])
 }
 
 // ─────────────────────────────────────────
@@ -65,9 +80,10 @@ model HabitLog {
   habitId       String
   userId        String
   date          DateTime @db.Date  // The day this log is for
-  status        String   // completed, skipped, failed
-  failureReason String?  // busy, forgot, low_energy, travel, other
+  status        String   // completed, skipped, failed, avoided (for bad habits)
+  failureReason String?  // busy, forgot, low_energy, travel, stress, boredom, craving, other
   note          String?
+  completedAt   DateTime? // actual completion timestamp for time-of-day analysis
   createdAt     DateTime @default(now())
 
   // Relations
@@ -75,6 +91,7 @@ model HabitLog {
 
   @@unique([habitId, date])  // One log per habit per day
   @@index([userId, date])
+  @@index([userId, date, status])
   @@index([habitId])
 }
 
@@ -90,6 +107,7 @@ model DailyCheckin {
   sleepHours  Float    // e.g. 7.5
   note        String?
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -102,14 +120,15 @@ model DailyCheckin {
 // GOAL
 // ─────────────────────────────────────────
 model Goal {
-  id          String    @id @default(cuid())
-  userId      String
-  title       String
-  description String?
-  targetDate  DateTime?
-  status      String    @default("active") // active, completed, abandoned
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  userId        String
+  title         String
+  description   String?
+  targetDate    DateTime?
+  status        String    @default("active") // active, completed, abandoned
+  outcomeMetric String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   // Relations
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -120,7 +139,7 @@ model Goal {
 }
 
 // ─────────────────────────────────────────
-// GOAL ↔ HABIT LINK (Many-to-Many)
+// GOAL <-> HABIT (Many-to-Many)
 // ─────────────────────────────────────────
 model GoalHabit {
   id        String   @id @default(cuid())
@@ -128,7 +147,6 @@ model GoalHabit {
   habitId   String
   createdAt DateTime @default(now())
 
-  // Relations
   goal  Goal  @relation(fields: [goalId], references: [id], onDelete: Cascade)
   habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
 
@@ -136,44 +154,45 @@ model GoalHabit {
 }
 
 // ─────────────────────────────────────────
-// CORRELATION (Engine output)
+// CORRELATION (Nightly computed cache)
 // ─────────────────────────────────────────
 model Correlation {
-  id              String   @id @default(cuid())
-  userId          String
-  factorA         String   // e.g. "sleep", "mood", "energy", or habitId
-  factorB         String   // e.g. habitId
-  correlationScore Float   // -1.0 to 1.0 (Pearson coefficient)
-  confidence      Float    // 0.0 to 1.0
-  dataPoints      Int      // Number of days used in calculation
-  insight         String   // Human-readable: "Coding improves 72% when sleep > 7h"
-  computedAt      DateTime @default(now())
+  id               String   @id @default(cuid())
+  userId           String
+  variableA        String   // sleep_hours, energy_level, mood_encoded, or habitId
+  variableB        String   // habitId
+  variableBName    String   // Human-readable habit name
+  correlationValue Float    // -1.0 to 1.0 (Pearson r)
+  sampleSize       Int      // Days used in calculation
+  confidence       Float    // 0.0 to 1.0 (derived from p-value)
+  strengthLabel    String   // insufficient, weak, moderate, strong
+  insight          String   // "Sleep → Morning Run: 82% completion when sleep ≥7h"
+  computedAt       DateTime @default(now())
 
-  // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, variableA, variableB])
   @@index([userId])
-  @@index([userId, factorA, factorB])
 }
 
 // ─────────────────────────────────────────
 // WEEKLY REPORT (AI Generated)
 // ─────────────────────────────────────────
 model WeeklyReport {
-  id               String   @id @default(cuid())
-  userId           String
-  weekStartDate    DateTime @db.Date
-  weekEndDate      DateTime @db.Date
-  productivityScore Int     // 0-100
-  bestHabit        String?
-  weakestHabit     String?
-  keyInsight       String?
-  recommendation   String?
-  fullReportJson   Json?    // Full AI response stored as JSON
-  emailSentAt      DateTime?
-  createdAt        DateTime @default(now())
+  id                String   @id @default(cuid())
+  userId            String
+  weekStartDate     DateTime @db.Date
+  weekEndDate       DateTime @db.Date
+  productivityScore Int      // 0-100
+  bestHabitId       String?
+  weakestHabitId    String?
+  keyInsight        String?
+  recommendation    String?
+  fullReportJson    Json?
+  data              Json?    // Structured report data for OG card and sharing
+  emailSentAt       DateTime?
+  createdAt         DateTime @default(now())
 
-  // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, weekStartDate])
@@ -181,22 +200,56 @@ model WeeklyReport {
 }
 
 // ─────────────────────────────────────────
-// PREDICTION (Risk score per habit)
+// PREDICTION (Risk score per habit, computed daily)
 // ─────────────────────────────────────────
 model Prediction {
   id          String   @id @default(cuid())
   userId      String
   habitId     String
   date        DateTime @db.Date
-  riskScore   Int      // 0-100 (higher = more likely to fail)
-  riskLevel   String   // low, medium, high, critical
-  riskFactors Json     // Array of reasons e.g. ["low sleep", "low energy"]
+  riskScore   Int      // 0-100
+  riskLevel   String   // low, moderate, high, critical
+  riskFactors Json     // [{ reason: string, weight: number }]
+  dataPoints  Int      // Days of data used — gate display if < 7
   computedAt  DateTime @default(now())
 
-  // Relations
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
 
   @@unique([userId, habitId, date])
   @@index([userId, date])
+}
+
+// ─────────────────────────────────────────
+// PAYMENT (Razorpay INR Payments & Subscriptions)
+// ─────────────────────────────────────────
+model Payment {
+  id              String   @id @default(cuid())
+  userId          String
+  orderId         String   @unique
+  paymentId       String?
+  amount          Int      // in paise (e.g. 29900 = ₹299)
+  currency        String   @default("INR")
+  status          String   // "created", "paid", "failed"
+  plan            String   // "pro_monthly", "pro_yearly"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────
+// PUSH SUBSCRIPTION (Web Push Notifications)
+// ─────────────────────────────────────────
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  keys      Json     // { p256dh: string, auth: string }
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

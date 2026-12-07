@@ -8,11 +8,7 @@ import { useDeviceCapability } from "@/lib/hooks/useDeviceCapability";
 
 const NeuralScene = dynamic(() => import("@/components/3d/NeuralScene"), {
   ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center">
-      <div className="w-3 h-3 rounded-full bg-indigo-500 animate-ping" />
-    </div>
-  ),
+  loading: () => null,
 });
 
 const sentence = {
@@ -25,7 +21,7 @@ const sentence = {
 
 const wordAnim = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
 // Floating stat chip component
@@ -44,8 +40,8 @@ function StatChip({
     <motion.div
       initial={{ opacity: 0, scale: 0.8, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ delay, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className={`absolute hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm text-xs font-medium text-white/70 ${className}`}
+      transition={{ delay, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }}
+      className={`absolute hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-white/80 shadow-md dark:shadow-none ${className}`}
       style={{ animation: `float ${4 + delay}s ease-in-out infinite ${delay}s` }}
     >
       <span>{emoji}</span>
@@ -147,7 +143,7 @@ export default function Hero() {
           </motion.span>
           <motion.span variants={wordAnim}>you succeed.</motion.span>
           <br />
-          <motion.span variants={wordAnim} className="text-white/50">
+          <motion.span variants={wordAnim} className="text-slate-500 dark:text-white/50">
             Predict when you won&apos;t.
           </motion.span>
         </motion.h1>
@@ -157,7 +153,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.75, duration: 0.55 }}
-          className="text-base md:text-lg text-white/45 max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="text-base md:text-lg text-slate-600 dark:text-white/45 max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
         >
           BehaviorOS correlates your sleep, energy, and mood to reveal the hidden
           patterns behind your habits — then predicts failure before it happens.
@@ -173,14 +169,14 @@ export default function Hero() {
           <Link
             href="/sign-up"
             id="hero-primary-cta"
-            className="btn-shimmer group w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-xl font-semibold text-base transition-all duration-300 shadow-xl shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:-translate-y-1"
+            className="btn-shimmer group w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl font-bold text-base transition-all duration-300 shadow-xl shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:-translate-y-1"
           >
             <span className="relative z-10">Start for free →</span>
           </Link>
           <a
             href="#demo"
             id="hero-secondary-cta"
-            className="group w-full sm:w-auto px-8 py-3.5 bg-white/5 hover:bg-white/10 border border-white/12 hover:border-white/25 rounded-xl font-medium text-base transition-all duration-300 hover:-translate-y-0.5"
+            className="group w-full sm:w-auto px-8 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/12 dark:hover:border-white/25 rounded-xl font-semibold text-base transition-all duration-300 hover:-translate-y-0.5 shadow-xs dark:shadow-none"
           >
             See it in action
           </a>
@@ -199,7 +195,7 @@ export default function Hero() {
               {["AK", "SR", "MJ", "PV", "KR"].map((initials, i) => (
                 <div
                   key={i}
-                  className="w-7 h-7 rounded-full border-2 border-[#08080f] flex items-center justify-center text-[9px] font-bold"
+                  className="w-7 h-7 rounded-full border-2 border-white dark:border-[#08080f] flex items-center justify-center text-[9px] font-bold text-white shadow-xs"
                   style={{
                     background: `hsl(${230 + i * 20}, 70%, 50%)`,
                   }}
@@ -208,11 +204,11 @@ export default function Hero() {
                 </div>
               ))}
             </div>
-            <span className="text-xs text-white/40">
-              Joined by <span className="text-white/70 font-semibold">2,400+</span> students &amp; engineers
+            <span className="text-xs text-slate-500 dark:text-white/40">
+              Joined by <span className="text-slate-800 dark:text-white/70 font-bold">2,400+</span> students &amp; engineers
             </span>
           </div>
-          <p className="text-xs text-white/20">No credit card required · Free forever plan available</p>
+          <p className="text-xs text-slate-400 dark:text-white/20">No credit card required · Free forever plan available</p>
         </motion.div>
       </motion.div>
 
@@ -223,9 +219,9 @@ export default function Hero() {
         transition={{ delay: 1.6 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
-        <span className="text-xs text-white/20 tracking-widest uppercase">Scroll</span>
-        <div className="relative w-px h-10 bg-gradient-to-b from-indigo-400/50 to-transparent">
-          <div className="absolute top-0 w-px h-4 bg-indigo-400 animate-bounce" />
+        <span className="text-xs text-slate-400 dark:text-white/20 tracking-widest uppercase font-semibold">Scroll</span>
+        <div className="relative w-px h-10 bg-gradient-to-b from-indigo-500/50 to-transparent">
+          <div className="absolute top-0 w-px h-4 bg-indigo-500 animate-bounce" />
         </div>
       </motion.div>
     </section>

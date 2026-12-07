@@ -1,11 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "BehaviorOS — Personal Behavior Intelligence Platform",
   description:
     "Understand why you succeed, predict when you'll fail, and improve the habits that matter most.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "BehaviorOS",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#6366f1",
 };
 
 export default function RootLayout({
@@ -15,8 +27,14 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="en">
-        <body>{children}</body>
+      <html lang="en" className="dark" suppressHydrationWarning>
+        <body>
+          <PostHogProvider>
+            <ThemeProvider>
+              {children}
+            </ThemeProvider>
+          </PostHogProvider>
+        </body>
       </html>
     </ClerkProvider>
   );

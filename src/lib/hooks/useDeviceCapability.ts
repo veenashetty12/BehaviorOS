@@ -9,12 +9,27 @@ interface DeviceCapability {
   prefersReducedMotion: boolean;
 }
 
+function checkWebGL(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+      (canvas.getContext("webgl2") ||
+       canvas.getContext("webgl") ||
+       (canvas as any).getContext("experimental-webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function useDeviceCapability(): DeviceCapability {
   const [capability, setCapability] = useState<DeviceCapability>({
-    gpuTier: 0,
+    gpuTier: 3,
     isTouch: false,
     isMobile: false,
-    canRender3D: false,
+    canRender3D: true,
     prefersReducedMotion: false,
   });
 
@@ -24,41 +39,14 @@ export function useDeviceCapability(): DeviceCapability {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-
-    // Fast GPU check without the detect-gpu library overhead
-    // Use heuristics first for instant result
-    const fastCheck = (): number => {
-      if (isMobile) {
-        // Check for high-end mobile indicators
-        const cores = navigator.hardwareConcurrency || 2;
-        if (cores >= 8) return 2; // High-end mobile (flagship)
-        if (cores >= 4) return 1; // Mid-range mobile
-        return 0;                 // Low-end mobile
-      }
-      return 3; // Assume desktop is capable
-    };
-
-    const tier = fastCheck();
+    const hasWebGL = checkWebGL();
 
     setCapability({
-      gpuTier: tier,
+      gpuTier: hasWebGL ? 3 : 0,
       isTouch,
       isMobile,
-      canRender3D: tier >= 2 && !prefersReducedMotion && !isMobile,
+      canRender3D: hasWebGL && !prefersReducedMotion,
       prefersReducedMotion,
-    });
-
-    // Then do the full GPU check async (updates if result differs)
-    import("detect-gpu").then(({ getGPUTier }) => {
-      getGPUTier().then((result) => {
-        const fullTier = result.tier ?? tier;
-        setCapability((prev) => ({
-          ...prev,
-          gpuTier: fullTier,
-          canRender3D:
-            fullTier >= 2 && !prefersReducedMotion && !isMobile,
-        }));
-      });
     });
   }, []);
 

@@ -137,11 +137,20 @@ function NeuralNetwork() {
     { pair: [0, 4], speed: 0.30, color: "#6366f1" },
   ], []);
 
+  const mouseRef = useRef({ x: 0, y: 0 });
+
   useFrame((state) => {
     if (!groupRef.current) return;
     const t = state.clock.elapsedTime;
-    groupRef.current.rotation.y = Math.sin(t * 0.12) * 0.35;
-    groupRef.current.rotation.x = Math.sin(t * 0.08) * 0.12;
+    // Mouse normalized coords from state.pointer (-1 to 1)
+    const pointerX = state.pointer.x || 0;
+    const pointerY = state.pointer.y || 0;
+
+    // Smooth dampening towards target rotation
+    const targetY = Math.sin(t * 0.12) * 0.3 + pointerX * 0.45;
+    const targetX = Math.sin(t * 0.08) * 0.12 - pointerY * 0.35;
+    groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * 0.05;
+    groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * 0.05;
   });
 
   return (
@@ -159,13 +168,13 @@ function NeuralNetwork() {
         );
         return (
           <mesh key={i} position={mid} quaternion={quaternion}>
-            <cylinderGeometry args={[0.004, 0.004, length, 4]} />
+            <cylinderGeometry args={[0.005, 0.005, length, 6]} />
             <meshStandardMaterial
-              color="#4338ca"
-              emissive="#3730a3"
-              emissiveIntensity={0.5}
+              color="#6366f1"
+              emissive="#4338ca"
+              emissiveIntensity={0.8}
               transparent
-              opacity={0.4}
+              opacity={0.5}
             />
           </mesh>
         );
@@ -205,18 +214,18 @@ function NodeMesh({
     ref.current.scale.setScalar(pulse);
     // Animate emissive intensity for glow pulsing
     const mat = ref.current.material as THREE.MeshStandardMaterial;
-    mat.emissiveIntensity = 1.5 + Math.sin(t * 2 + index * 0.9) * 0.5;
+    mat.emissiveIntensity = 1.8 + Math.sin(t * 2 + index * 0.9) * 0.6;
   });
 
   return (
     <mesh ref={ref} position={node.pos}>
-      <sphereGeometry args={[node.size, 16, 16]} />
+      <sphereGeometry args={[node.size, 20, 20]} />
       <meshStandardMaterial
         color={node.color}
         emissive={node.emissive}
-        emissiveIntensity={1.5}
-        roughness={0.2}
-        metalness={0.8}
+        emissiveIntensity={1.8}
+        roughness={0.15}
+        metalness={0.85}
       />
     </mesh>
   );
@@ -246,26 +255,29 @@ function NeuralNetworkFallback() {
 }
 
 interface NeuralSceneProps {
-  canRender3D: boolean;
+  canRender3D?: boolean;
 }
 
-export default function NeuralScene({ canRender3D }: NeuralSceneProps) {
+export default function NeuralScene({ canRender3D = true }: NeuralSceneProps) {
   if (!canRender3D) return <NeuralNetworkFallback />;
 
   return (
-    <Canvas
-      camera={{ position: [0, 0, 6], fov: 55 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      dpr={[1, 2]}
-      style={{ background: "transparent" }}
-    >
-      <ambientLight intensity={0.3} />
-      {/* Central glow light */}
-      <pointLight position={[0, 0, 2]} intensity={2} color="#6366f1" distance={6} decay={2} />
-      <pointLight position={[-2, 1, 1]} intensity={1} color="#a855f7" distance={5} decay={2} />
-      <pointLight position={[2, -1, 1]} intensity={0.8} color="#818cf8" distance={4} decay={2} />
-      <ParticleField />
-      <NeuralNetwork />
-    </Canvas>
+    <div className="w-full h-full min-h-[500px]">
+      <Canvas
+        camera={{ position: [0, 0, 5.8], fov: 55 }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        dpr={[1, 2]}
+        className="w-full h-full"
+        style={{ background: "transparent", pointerEvents: "auto" }}
+      >
+        <ambientLight intensity={0.35} />
+        {/* Central glow lights */}
+        <pointLight position={[0, 0, 2.5]} intensity={2.5} color="#6366f1" distance={7} decay={2} />
+        <pointLight position={[-2.5, 1.5, 1.5]} intensity={1.5} color="#a855f7" distance={6} decay={2} />
+        <pointLight position={[2.5, -1.2, 1.5]} intensity={1.2} color="#38bdf8" distance={5} decay={2} />
+        <ParticleField />
+        <NeuralNetwork />
+      </Canvas>
+    </div>
   );
 }

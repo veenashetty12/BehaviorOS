@@ -2,158 +2,104 @@
 
 import { motion } from "framer-motion";
 
-const testimonials = [
+const caseStudies = [
   {
-    name: "Arjun Kapoor",
-    role: "CS Student, IIT Bombay",
-    initials: "AK",
-    color: "from-indigo-500 to-violet-500",
-    rating: 5,
-    quote:
-      "I was failing my morning study habits every single week. BehaviorOS showed me it was my sleep debt on Sundays — not willpower. Fixed that, and my streak went from 3 to 41 days.",
-    badge: "41-day streak",
-    featured: true,
+    title: "The Sunday Sleep-Debt Trap",
+    category: "Correlation Analysis",
+    metric: "-64% Success",
+    insight:
+      "When sleep drops below 5.5 hours on weekends, Monday morning workout completion drops by 64%, creating a psychological failure cascade that derails the entire week.",
+    solution: "Failure Analysis surfaces this pattern and shifts morning workouts to low-friction routines on high-debt days.",
+    tag: "Sleep vs Routine",
   },
   {
-    name: "Sneha Rao",
-    role: "Frontend Engineer, Bangalore",
-    initials: "SR",
-    color: "from-violet-500 to-purple-500",
-    rating: 5,
-    quote:
-      "The correlation engine is scary accurate. It figured out that my energy level on Tuesday directly predicts my Friday code output. Nothing else could have shown me that.",
-    badge: "82% accuracy",
-    featured: false,
+    title: "The Midday Energy Threshold",
+    category: "Biometric Heuristics",
+    metric: "3× Failure Spike",
+    insight:
+      "Habits requiring high cognitive load (e.g., Coding, Studying) experience a 3× failure surge when logged with an energy score ≤ 4/10 after 7:00 PM.",
+    solution: "The 4-factor Prediction Engine flags high-risk evening tasks in advance, recommending rescheduling before 11:00 AM.",
+    tag: "Energy Optimization",
   },
   {
-    name: "Mihir Joshi",
-    role: "Startup Founder",
-    initials: "MJ",
-    color: "from-purple-500 to-pink-500",
-    rating: 5,
-    quote:
-      "Every Sunday I get an AI report that feels like a personal coach wrote it. It knows what I need to fix before I even realize there's a problem.",
-    badge: "Weekly AI reports",
-    featured: false,
+    title: "Day-of-Week Fragility",
+    category: "Failure Detector",
+    metric: "Thursday Peak",
+    insight:
+      "New habits show strong consistency Monday through Wednesday, but experience a 72% decay spike on Thursdays and Fridays due to decision fatigue.",
+    solution: "Automated Weekly Reports identify your individual collapse day, prompting proactive reminder locks.",
+    tag: "Fatigue Patterns",
   },
 ];
 
-function Stars({ count }: { count: number }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {Array.from({ length: count }).map((_, i) => (
-        <svg key={i} className="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
 export default function Testimonials() {
   return (
-    <section className="px-6 py-28 border-t border-white/5 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none"
+    <section id="insights" className="px-6 py-28 border-t border-slate-200 dark:border-white/5 relative overflow-hidden">
+      {/* Background glow */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none"
         style={{ background: "radial-gradient(ellipse, rgba(99,102,241,0.06) 0%, transparent 70%)" }}
       />
 
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-5xl mx-auto relative z-10">
         {/* Header */}
-        <div className="text-center mb-14">
+        <div className="text-center mb-16">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-xs text-indigo-400 uppercase tracking-widest font-medium mb-3"
+            className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-semibold mb-3"
           >
-            Loved by builders
+            Empirical behavioral research
           </motion.p>
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl font-bold tracking-tight mb-4"
+            className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white"
           >
-            Trusted by{" "}
-            <span className="text-shimmer">2,400+ students</span>
-            {" "}& engineers
+            The hidden failure patterns BehaviorOS exposes
           </motion.h2>
-          {/* Stats row */}
-          <motion.div
+          <motion.p
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="flex items-center justify-center gap-8 mt-6"
+            className="text-slate-600 dark:text-white/40 text-sm mt-3 max-w-xl mx-auto"
           >
-            {[
-              { value: "2,400+", label: "Active users" },
-              { value: "4.9★", label: "Average rating" },
-              { value: "68%", label: "Habit improvement" },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-xl font-bold text-white">{stat.value}</div>
-                <div className="text-xs text-white/30 mt-0.5">{stat.label}</div>
-              </div>
-            ))}
-          </motion.div>
+            Most people blame poor willpower when they miss habits. Our analytics engines isolate the real underlying root causes.
+          </motion.p>
         </div>
 
-        {/* Testimonial cards */}
-        <div className="grid md:grid-cols-3 gap-5">
-          {testimonials.map((t, i) => (
+        {/* Case Studies Grid */}
+        <div className="grid md:grid-cols-3 gap-6">
+          {caseStudies.map((study, i) => (
             <motion.div
-              key={t.name}
-              initial={{ opacity: 0, y: 24 }}
+              key={study.title}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className={`relative group rounded-2xl p-6 border transition-all duration-300 card-shine overflow-hidden ${
-                t.featured
-                  ? "border-indigo-500/30 bg-indigo-500/5 md:scale-[1.02]"
-                  : "border-white/8 bg-white/[0.02] hover:border-white/15"
-              }`}
+              transition={{ delay: i * 0.1 }}
+              className="rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422] p-6 sm:p-7 hover:border-indigo-400 dark:hover:border-indigo-500/40 transition-all flex flex-col justify-between shadow-sm dark:shadow-none"
             >
-              {/* Hover glow */}
-              <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{ background: "radial-gradient(circle at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 60%)" }}
-              />
-
-              {/* Featured badge */}
-              {t.featured && (
-                <div className="absolute top-4 right-4 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-400">
-                  Featured
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 px-2.5 py-0.5 rounded-full">
+                    {study.category}
+                  </span>
+                  <span className="text-xs font-black text-rose-500 dark:text-rose-400">
+                    {study.metric}
+                  </span>
                 </div>
-              )}
-
-              {/* Quote mark */}
-              <div className="text-4xl text-white/10 font-serif leading-none mb-3 select-none">&ldquo;</div>
-
-              {/* Quote */}
-              <p className="text-sm text-white/60 leading-relaxed mb-5 relative z-10">
-                {t.quote}
-              </p>
-
-              {/* Badge */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/8 text-[10px] font-medium text-white/40 mb-5">
-                <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
-                {t.badge}
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">{study.title}</h3>
+                <p className="text-xs text-slate-600 dark:text-white/50 leading-relaxed mb-4">{study.insight}</p>
               </div>
 
-              {/* Author */}
-              <div className="flex items-center gap-3 relative z-10">
-                <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${t.color} flex items-center justify-center text-xs font-bold flex-shrink-0`}>
-                  {t.initials}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-white/80">{t.name}</div>
-                  <div className="text-xs text-white/30">{t.role}</div>
-                </div>
-                <div className="ml-auto">
-                  <Stars count={t.rating} />
-                </div>
+              <div className="pt-4 border-t border-slate-100 dark:border-white/[0.06]">
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold leading-relaxed">
+                  ✓ <span className="font-bold">Intervention:</span> {study.solution}
+                </p>
               </div>
             </motion.div>
           ))}

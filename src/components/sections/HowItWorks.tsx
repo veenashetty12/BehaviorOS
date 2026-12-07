@@ -50,7 +50,7 @@ export default function HowItWorks() {
   const inView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="how" className="px-6 py-28 border-t border-white/5 relative overflow-hidden">
+    <section id="how" className="px-6 py-28 border-t border-slate-200 dark:border-white/5 relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
         style={{ background: "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)" }}
@@ -63,7 +63,7 @@ export default function HowItWorks() {
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-xs text-indigo-400 uppercase tracking-widest font-medium mb-3"
+            className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-semibold mb-3"
           >
             How it works
           </motion.p>
@@ -72,7 +72,7 @@ export default function HowItWorks() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl font-bold tracking-tight"
+            className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white"
           >
             From raw data to{" "}
             <span className="text-shimmer">actionable intelligence</span>
@@ -82,9 +82,9 @@ export default function HowItWorks() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-white/35 text-sm mt-3 max-w-xl mx-auto"
+            className="text-slate-600 dark:text-white/40 text-sm mt-3 max-w-xl mx-auto"
           >
-            Three simple steps. Zero guesswork. One platform that understands you better than you do.
+            Three simple steps. Zero guesswork. One platform that understands your behavioral levers.
           </motion.p>
         </div>
 
@@ -115,26 +115,26 @@ export default function HowItWorks() {
                 className="relative group"
               >
                 {/* Step card */}
-                <div className="relative rounded-2xl border border-white/8 bg-white/[0.02] p-6 h-full transition-all duration-300 hover:border-white/15 card-shine overflow-hidden">
+                <div className="relative rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422] p-6 sm:p-7 h-full transition-all duration-300 hover:border-slate-300 dark:hover:border-white/20 card-shine overflow-hidden shadow-sm dark:shadow-none">
                   {/* Hover glow */}
                   <div
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                    className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                     style={{
                       background: `radial-gradient(circle at 50% 0%, ${step.glow} 0%, transparent 60%)`,
                     }}
                   />
 
                   {/* Step number */}
-                  <span className="absolute top-4 right-4 text-4xl font-black text-white/5 select-none">
+                  <span className="absolute top-4 right-4 text-4xl font-black text-slate-200 dark:text-white/10 select-none">
                     {step.number}
                   </span>
 
                   {/* Icon */}
                   <div
-                    className="relative z-10 w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+                    className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
                     style={{
                       background: `linear-gradient(135deg, ${step.glow} 0%, transparent 100%)`,
-                      border: "1px solid rgba(255,255,255,0.08)",
+                      border: "1px solid rgba(99,102,241,0.2)",
                     }}
                   >
                     <div className={`bg-gradient-to-br ${step.accent} bg-clip-text text-transparent`}>
@@ -143,16 +143,16 @@ export default function HowItWorks() {
                   </div>
 
                   {/* Tag */}
-                  <span className="relative z-10 inline-flex items-center gap-1.5 text-[10px] font-medium text-white/30 uppercase tracking-widest mb-3">
-                    <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse" />
+                  <span className="relative z-10 inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-500 dark:text-white/50 uppercase tracking-widest mb-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
                     {step.tag}
                   </span>
 
                   {/* Content */}
-                  <h3 className="relative z-10 text-base font-semibold mb-2 group-hover:text-white transition-colors">
+                  <h3 className="relative z-10 text-base font-bold text-slate-900 dark:text-white mb-2">
                     {step.title}
                   </h3>
-                  <p className="relative z-10 text-sm text-white/40 leading-relaxed group-hover:text-white/55 transition-colors">
+                  <p className="relative z-10 text-sm text-slate-600 dark:text-[#94a3b8] leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
@@ -162,7 +162,7 @@ export default function HowItWorks() {
                   initial={{ scale: 0 }}
                   animate={inView ? { scale: 1 } : { scale: 0 }}
                   transition={{ delay: i * 0.2 + 0.3, type: "spring", stiffness: 200 }}
-                  className="hidden md:flex absolute -top-3.5 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full items-center justify-center z-10 border border-white/15 bg-[#08080f] text-xs font-bold text-indigo-400"
+                  className="hidden md:flex absolute -top-3.5 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full items-center justify-center z-10 border border-slate-300 dark:border-white/15 bg-white dark:bg-[#090a12] text-xs font-bold text-indigo-600 dark:text-indigo-400 shadow-sm"
                   style={{ boxShadow: `0 0 12px ${step.glow}` }}
                 >
                   {i + 1}
