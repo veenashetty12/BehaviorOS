@@ -1,3 +1,10 @@
+def runCmd(String cmd) {
+    if (isUnix()) {
+        sh cmd
+    } else {
+        bat cmd
+    }
+}
 
 pipeline {
     agent any
@@ -13,12 +20,10 @@ pipeline {
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_placeholder'
         CLERK_SECRET_KEY = 'sk_test_placeholder'
         SKIP_ENV_VALIDATION = '1'
-
         CI = 'true'
     }
 
     stages {
-
         stage('Detect Workspace') {
             steps {
                 script {
@@ -38,13 +43,10 @@ pipeline {
         stage('Environment Check') {
             steps {
                 dir("${env.APP_DIR}") {
-                    bat '''
-                        echo Checking Node.js...
-                        node --version
-
-                        echo Checking npm...
-                        npm --version
-                    '''
+                    script {
+                        runCmd 'node --version'
+                        runCmd 'npm --version'
+                    }
                 }
             }
         }
@@ -52,7 +54,9 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 dir("${env.APP_DIR}") {
-                    bat 'npm ci'
+                    script {
+                        runCmd 'npm ci'
+                    }
                 }
             }
         }
@@ -60,18 +64,21 @@ pipeline {
         stage('Generate Prisma Client') {
             steps {
                 dir("${env.APP_DIR}") {
-                    bat 'npx prisma generate'
+                    script {
+                        runCmd 'node node_modules/prisma/build/index.js generate'
+                    }
                 }
             }
         }
 
         stage('Type-Check & Lint') {
             parallel {
-
                 stage('TypeScript') {
                     steps {
                         dir("${env.APP_DIR}") {
-                            bat 'npx tsc --noEmit'
+                            script {
+                                runCmd 'node node_modules/typescript/bin/tsc --noEmit'
+                            }
                         }
                     }
                 }
@@ -79,7 +86,9 @@ pipeline {
                 stage('ESLint') {
                     steps {
                         dir("${env.APP_DIR}") {
-                            bat 'npm run lint'
+                            script {
+                                runCmd 'node node_modules/eslint/bin/eslint.js src --quiet'
+                            }
                         }
                     }
                 }
@@ -89,7 +98,9 @@ pipeline {
         stage('Unit Tests & Coverage') {
             steps {
                 dir("${env.APP_DIR}") {
-                    bat 'npm run test:coverage'
+                    script {
+                        runCmd 'npm run test:coverage'
+                    }
                 }
             }
         }
@@ -97,7 +108,9 @@ pipeline {
         stage('Production Build') {
             steps {
                 dir("${env.APP_DIR}") {
-                    bat 'npm run build'
+                    script {
+                        runCmd 'npm run build'
+                    }
                 }
             }
         }
