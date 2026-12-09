@@ -17,7 +17,7 @@ function checkWebGL(): boolean {
       window.WebGLRenderingContext &&
       (canvas.getContext("webgl2") ||
        canvas.getContext("webgl") ||
-       (canvas as any).getContext("experimental-webgl"))
+       (canvas as unknown as { getContext: (id: string) => unknown }).getContext("experimental-webgl"))
     );
   } catch {
     return false;

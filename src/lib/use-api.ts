@@ -17,8 +17,8 @@ export function useAPI<T>(url: string | null) {
     fetcher,
     {
       revalidateOnFocus: false,     // Don't re-fetch when user switches tabs
-      dedupingInterval: 30_000,     // Cache for 30 seconds
-      errorRetryCount: 2,           // Retry twice on failure
+      dedupingInterval: 60_000,     // Cache for 60 seconds for instant page switching
+      errorRetryCount: 1,           // Fail fast if DB is unreachable
       keepPreviousData: true,       // Show stale data while revalidating
     }
   );

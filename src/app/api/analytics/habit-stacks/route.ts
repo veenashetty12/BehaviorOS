@@ -22,7 +22,7 @@ export async function GET(_req: NextRequest) {
           id: true,
           name: true,
           color: true,
-          emoji: true,
+          icon: true,
         },
       }),
       prisma.habitLog.findMany({
@@ -110,8 +110,8 @@ export async function GET(_req: NextRequest) {
       else strength = "emerging";
 
       stacks.push({
-        habitA: { id: hA.id, name: hA.name, color: hA.color, emoji: hA.emoji ?? null },
-        habitB: { id: hB.id, name: hB.name, color: hB.color, emoji: hB.emoji ?? null },
+        habitA: { id: hA.id, name: hA.name, color: hA.color, emoji: hA.icon ?? null },
+        habitB: { id: hB.id, name: hB.name, color: hB.color, emoji: hB.icon ?? null },
         coOccurrence: count,
         coOccurrenceRate,
         lift: Math.round(lift * 100) / 100,

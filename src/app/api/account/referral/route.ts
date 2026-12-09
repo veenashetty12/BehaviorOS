@@ -19,7 +19,7 @@ export async function GET() {
   const { userId } = guard;
 
   try {
-    let user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { referralCode: true, referredBy: true },
     });

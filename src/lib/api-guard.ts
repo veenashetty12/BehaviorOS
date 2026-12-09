@@ -18,9 +18,7 @@ async function getRatelimit() {
   _ratelimitInit = true;
   if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
     try {
-      // @ts-ignore — optional peer dependency; installed at runtime when UPSTASH env vars are set
       const { Ratelimit } = await import("@upstash/ratelimit");
-      // @ts-ignore
       const { Redis } = await import("@upstash/redis");
       const redis = new Redis({
         url: process.env.UPSTASH_REDIS_REST_URL!,

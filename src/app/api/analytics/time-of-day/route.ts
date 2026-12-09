@@ -51,7 +51,7 @@ export async function GET() {
         },
         select: {
           status: true,
-          completedAt: true,
+          createdAt: true,
           habit: { select: { targetTime: true } },
         },
       }),
@@ -67,25 +67,25 @@ export async function GET() {
 
     for (const log of logs) {
       let bucket: TimeBucket | null = null;
-      if (log.completedAt) {
-        try {
-          const hourStr = new Intl.DateTimeFormat("en-US", {
-            timeZone: tz,
-            hour: "numeric",
-            hour12: false,
-          }).format(new Date(log.completedAt));
-          const hour = Number(hourStr) % 24;
-          if (!Number.isNaN(hour)) bucket = hourToBucket(hour);
-        } catch {
-          bucket = hourToBucket(new Date(log.completedAt).getUTCHours());
-        }
-      } else if (
+      if (
         log.habit.targetTime === "morning" ||
         log.habit.targetTime === "afternoon" ||
         log.habit.targetTime === "evening" ||
         log.habit.targetTime === "night"
       ) {
         bucket = log.habit.targetTime;
+      } else if (log.createdAt) {
+        try {
+          const hourStr = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            hour: "numeric",
+            hour12: false,
+          }).format(new Date(log.createdAt));
+          const hour = Number(hourStr) % 24;
+          if (!Number.isNaN(hour)) bucket = hourToBucket(hour);
+        } catch {
+          bucket = hourToBucket(new Date(log.createdAt).getUTCHours());
+        }
       }
 
       if (!bucket) continue;

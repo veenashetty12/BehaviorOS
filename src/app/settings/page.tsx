@@ -64,6 +64,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     isPushSubscribed().then(setPushEnabled).catch(() => {});
+    if (!PRO_BILLING_ENABLED) return;
     fetch("/api/account/trial")
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => j?.data && setTrialInfo(j.data))

@@ -1,4 +1,4 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import AppLayout from "@/components/dashboard/AppLayout";
 
@@ -12,12 +12,8 @@ export default async function HabitsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
+  const { userId } = await auth();
+  if (!userId) redirect("/sign-in");
 
-  return (
-    <AppLayout userName={user.firstName || user.emailAddresses[0]?.emailAddress || "there"}>
-      {children}
-    </AppLayout>
-  );
+  return <AppLayout userName="there">{children}</AppLayout>;
 }

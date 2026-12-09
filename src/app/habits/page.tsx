@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { HabitTemplates } from "@/components/dashboard/HabitTemplates";
+import { useAPI } from "@/lib/use-api";
 
 interface Habit {
   id: string;
@@ -45,8 +46,21 @@ const iconOptions = [
 ];
 
 export default function HabitsPage() {
-  const [habits, setHabits] = useState<Habit[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: cachedHabits, error: loadError, loading, mutate } = useAPI<Habit[]>("/api/habits");
+  const habits = cachedHabits ?? [];
+  const setHabits = useCallback(
+    (updater: Habit[] | ((prev: Habit[]) => Habit[])) => {
+      mutate(
+        (current) => {
+          const prev = current?.data ?? [];
+          const next = typeof updater === "function" ? updater(prev) : updater;
+          return { success: true, data: next };
+        },
+        { revalidate: false }
+      );
+    },
+    [mutate]
+  );
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -66,25 +80,8 @@ export default function HabitsPage() {
   const [targetTime, setTargetTime] = useState<string | null>(null);
 
   const fetchHabits = useCallback(async () => {
-    try {
-      const res = await fetch("/api/habits");
-      const json = await res.json();
-      if (json.success) {
-        setHabits(json.data);
-        setError("");
-      } else {
-        setError(json.error || "Failed to load habits");
-      }
-    } catch {
-      setError("Network error");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchHabits();
-  }, [fetchHabits]);
+    await mutate();
+  }, [mutate]);
 
   const resetForm = () => {
     setName("");
@@ -192,7 +189,7 @@ export default function HabitsPage() {
     return true;
   });
 
-  if (loading) {
+  if (loading && !cachedHabits) {
     return (
       <div className="space-y-4">
         <div className="h-8 w-48 animate-pulse bg-slate-200 dark:bg-white/[0.06] rounded-xl" />

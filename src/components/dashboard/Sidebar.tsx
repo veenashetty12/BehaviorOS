@@ -76,7 +76,7 @@ export default function Sidebar({ userName, userPlan }: SidebarProps) {
   const pathname = usePathname();
   const { signOut } = useClerk();
   const { user } = useUser();
-  const { data: settings } = useAPI<{ plan: string }>("/api/settings");
+  const { data: settings } = useAPI<{ plan: string }>(PRO_BILLING_ENABLED ? "/api/settings" : null);
 
   const currentPlan = (userPlan || settings?.plan || "free").toLowerCase();
   const isPro = currentPlan === "pro";
