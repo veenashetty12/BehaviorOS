@@ -17,7 +17,7 @@ pipeline {
         // CI-only placeholder values.
         // Never use these for production deployment.
         DATABASE_URL = 'postgresql://test:test@localhost:5432/testdb'
-        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_placeholder'
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk'
         CLERK_SECRET_KEY = 'sk_test_placeholder'
         SKIP_ENV_VALIDATION = '1'
         CI = 'true'
