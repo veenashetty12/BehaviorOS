@@ -50,8 +50,11 @@ export async function POST(req: NextRequest) {
         });
         orderId = order.id;
       } catch (rErr) {
-        console.warn("[Razorpay Order API] Failed to create live order, falling back to sandbox order:", rErr);
-        orderId = `order_test_${Date.now()}`;
+        logError("razorpay/order create", rErr);
+        const msg =
+          (rErr as { error?: { description?: string } })?.error?.description ||
+          "Razorpay order creation failed. Verify your Razorpay Key ID & Secret.";
+        return NextResponse.json({ error: msg }, { status: 502 });
       }
     } else {
       // Local development sandbox order

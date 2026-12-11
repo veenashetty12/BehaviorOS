@@ -46,5 +46,11 @@ export function verifyRazorpaySignature(
     .update(`${orderId}|${paymentId}`)
     .digest("hex");
 
-  return generatedSignature === signature;
+  if (!signature || generatedSignature.length !== signature.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(
+    Buffer.from(generatedSignature, "hex"),
+    Buffer.from(signature, "hex")
+  );
 }

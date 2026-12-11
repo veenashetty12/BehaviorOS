@@ -1,7 +1,7 @@
 export type EffectivePlan = "free" | "trial" | "pro";
 
-/** Feature flag — set NEXT_PUBLIC_ENABLE_PRO=true when Pro billing is ready */
-export const PRO_BILLING_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PRO === "true";
+/** Feature flag — Pro billing active by default (set NEXT_PUBLIC_ENABLE_PRO=false to pause) */
+export const PRO_BILLING_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PRO !== "false";
 
 export interface PlanUser {
   plan: string;

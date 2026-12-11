@@ -14,14 +14,26 @@ export async function POST(req: NextRequest) {
       process.env.RAZORPAY_KEY_SECRET ||
       "";
 
-    // Verify webhook signature if secret configured
-    if (webhookSecret && webhookSecret !== "placeholder_secret") {
+    if (!webhookSecret || webhookSecret === "placeholder_secret") {
+      if (process.env.NODE_ENV === "production") {
+        console.error("[Razorpay Webhook] Webhook secret not configured in production");
+        return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
+      }
+    } else {
       const expectedSignature = crypto
         .createHmac("sha256", webhookSecret)
         .update(rawBody)
         .digest("hex");
 
-      if (expectedSignature !== signature) {
+      const valid =
+        !!signature &&
+        expectedSignature.length === signature.length &&
+        crypto.timingSafeEqual(
+          Buffer.from(expectedSignature, "hex"),
+          Buffer.from(signature, "hex")
+        );
+
+      if (!valid) {
         console.warn("[Razorpay Webhook] Invalid signature rejected");
         return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
       }

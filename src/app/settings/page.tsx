@@ -388,7 +388,7 @@ export default function SettingsPage() {
               </p>
             ) : (
               <p className="text-xs text-slate-500 dark:text-[#94a3b8]">
-                {trialInfo?.trialUsed
+                {settings?.plan === "pro" || trialInfo?.trialUsed
                   ? "Invite friends with your referral link — earn 1 month Pro free per signup."
                   : "Try unlimited habits, AI weekly coaching, and correlations free for 7 days."}
               </p>

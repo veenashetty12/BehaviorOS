@@ -99,7 +99,7 @@ export default function PaymentModal({
         currency: orderData.currency || "INR",
         name: "BehaviorOS",
         description: `BehaviorOS Pro (${selectedPlan === "yearly" ? "Annual" : "Monthly"})`,
-        image: "/logo.png",
+        image: "/icons/icon-192.png",
         order_id: orderData.orderId,
         handler: async function (response: {
           razorpay_payment_id: string;
