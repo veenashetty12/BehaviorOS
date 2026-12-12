@@ -4,12 +4,19 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { razorpay, RAZORPAY_PLANS, PlanKey } from "@/lib/razorpay";
+import { PAYMENTS_ENABLED } from "@/lib/plan";
 
 const orderSchema = z.object({
   planType: z.enum(["monthly", "yearly"]).default("monthly"),
 });
 
 export async function POST(req: NextRequest) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json(
+      { error: "Payments are currently disabled. Pro plan is coming soon." },
+      { status: 503 }
+    );
+  }
   if (!validateOrigin(req)) {
     return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
   }

@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { subscribeToPush, unsubscribeFromPush, isPushSubscribed } from "@/lib/push-client";
-import { PRO_BILLING_ENABLED } from "@/lib/plan";
+import { PAYMENTS_ENABLED } from "@/lib/plan";
 
 interface Settings {
   timezone: string;
@@ -64,7 +64,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     isPushSubscribed().then(setPushEnabled).catch(() => {});
-    if (!PRO_BILLING_ENABLED) return;
+    if (!PAYMENTS_ENABLED) return;
     fetch("/api/account/trial")
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => j?.data && setTrialInfo(j.data))
@@ -317,50 +317,45 @@ export default function SettingsPage() {
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-semibold text-slate-400 dark:text-[#94a3b8] uppercase tracking-widest">
-            Membership & Billing
+            Subscription &amp; Plan
           </h3>
-          <span className="text-[11px] text-slate-400 dark:text-white/40 flex items-center gap-1">
-            <span>🇮🇳</span>
-            <span>Razorpay Secure (UPI / Cards)</span>
-          </span>
+          {PAYMENTS_ENABLED ? (
+            <span className="text-[11px] text-slate-400 dark:text-white/40 flex items-center gap-1">
+              <span>🇮🇳</span>
+              <span>Razorpay Secure (UPI / Cards)</span>
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              Pro Plan Coming Soon
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-base font-bold text-slate-900 dark:text-white">
-                {!PRO_BILLING_ENABLED
-                  ? "BehaviorOS Beta ✨"
-                  : settings?.plan === "pro"
-                  ? "BehaviorOS Pro ⭐"
-                  : "Free Plan"}
+                {settings?.plan === "pro" ? "BehaviorOS Pro ⭐" : "Free Plan"}
               </span>
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                  !PRO_BILLING_ENABLED || settings?.plan === "pro"
+                  settings?.plan === "pro"
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30"
-                    : "bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white/60"
+                    : "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/25"
                 }`}
               >
-                {!PRO_BILLING_ENABLED ? "All Unlocked" : settings?.plan === "pro" ? "Active" : "Standard"}
+                Active
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-white/50 max-w-md">
-              {!PRO_BILLING_ENABLED
-                ? "All features unlocked during Free Beta: up to 50 habits, Pearson Correlation Engine, Daily Risk Predictions, Heatmap, and Habit Templates."
-                : settings?.plan === "pro"
+              {settings?.plan === "pro"
                 ? "Full access unlocked: Unlimited habits, Pearson Correlation Engine, Daily Risk Predictions, and Failure Root Cause analysis."
-                : "Up to 5 habits and basic check-ins. Upgrade to unlock the Pearson Correlation Engine, Failure Analysis, and unlimited habits."}
+                : "Up to 5 habits, daily check-ins, basic streak tracking, and 30-day history. Pro features are coming soon."}
             </p>
           </div>
 
           <div className="flex-shrink-0">
-            {!PRO_BILLING_ENABLED ? (
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-3.5 py-2 rounded-xl">
-                <span>✓</span>
-                <span>Free Beta Active</span>
-              </div>
-            ) : settings?.plan === "pro" ? (
+            {settings?.plan === "pro" ? (
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-3.5 py-2 rounded-xl">
                 <span>✓</span>
                 <span>Pro Member Active</span>
@@ -371,15 +366,15 @@ export default function SettingsPage() {
                 onClick={() => setShowPaymentModal(true)}
                 className="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white shadow-md shadow-indigo-600/25 transition-all cursor-pointer flex items-center gap-1.5"
               >
-                <span>Upgrade to Pro (₹299)</span>
-                <span>⚡</span>
+                <span>{PAYMENTS_ENABLED ? "Upgrade to Pro (₹299)" : "Upgrade to Pro"}</span>
+                <span>{PAYMENTS_ENABLED ? "⚡" : "🚀"}</span>
               </button>
             )}
           </div>
         </div>
 
         {/* ── 7-Day Free Trial & Referral Program ── */}
-        {PRO_BILLING_ENABLED && (
+        {PAYMENTS_ENABLED && (
           <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             {trialInfo?.effectivePlan === "trial" ? (

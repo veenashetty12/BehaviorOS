@@ -1,7 +1,29 @@
 export type EffectivePlan = "free" | "trial" | "pro";
 
-/** Feature flag — Pro billing active by default (set NEXT_PUBLIC_ENABLE_PRO=false to pause) */
-export const PRO_BILLING_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PRO !== "false";
+/**
+ * Payment gateway feature flag.
+ * Keep false while only the Free plan is active and Razorpay payments are disabled.
+ * Set NEXT_PUBLIC_ENABLE_PAYMENTS=true when ready to enable Razorpay checkout.
+ */
+export const PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PAYMENTS === "true";
+
+/** Preserved for backward compatibility with existing plan checks */
+export const PRO_BILLING_ENABLED = true;
+
+export const PLANS = {
+  free: {
+    id: "free",
+    name: "Free Plan",
+    maxHabits: 5,
+    available: true,
+  },
+  pro: {
+    id: "pro",
+    name: "BehaviorOS Pro",
+    maxHabits: 50,
+    available: PAYMENTS_ENABLED,
+  },
+} as const;
 
 export interface PlanUser {
   plan: string;
@@ -21,9 +43,8 @@ export function getEffectivePlan(user: PlanUser): EffectivePlan {
   return "free";
 }
 
-/** Returns true if the user has Pro features (or if Pro billing is disabled for Beta). */
+/** Returns true if the user has Pro features (Free users remain on Free limits). */
 export function hasProAccess(user: PlanUser | null | undefined): boolean {
-  if (!PRO_BILLING_ENABLED) return true;
   if (!user) return false;
   return getEffectivePlan(user) !== "free";
 }

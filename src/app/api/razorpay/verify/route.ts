@@ -4,6 +4,7 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
+import { PAYMENTS_ENABLED } from "@/lib/plan";
 
 const verifySchema = z.object({
   orderId: z.string().min(1),
@@ -13,6 +14,12 @@ const verifySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json(
+      { error: "Payments are currently disabled. Pro plan is coming soon." },
+      { status: 503 }
+    );
+  }
   if (!validateOrigin(req)) {
     return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
   }

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import PaymentModal from "@/components/payment/PaymentModal";
-import { PRO_BILLING_ENABLED } from "@/lib/plan";
+import { PAYMENTS_ENABLED } from "@/lib/plan";
 
 const tiers = [
   {
@@ -107,7 +107,15 @@ export default function Pricing() {
                 />
               )}
 
-              {/* Trial badge for Pro */}
+              {/* Badge for Free (Active) or Pro (Coming Soon / Trial) */}
+              {!tier.highlight && !PAYMENTS_ENABLED && (
+                <div className="absolute top-0 right-8">
+                  <div className="px-3.5 py-1 bg-emerald-50 dark:bg-emerald-500/15 border-x border-b border-emerald-200 dark:border-emerald-500/30 rounded-b-xl text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                    Currently Active
+                  </div>
+                </div>
+              )}
+
               {tier.highlight && (
                 <div className="absolute top-0 right-8">
                   <div className="px-3.5 py-1 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-b-xl text-[11px] font-bold text-white shadow-md shadow-indigo-600/30 flex items-center gap-1.5">
@@ -115,7 +123,7 @@ export default function Pricing() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
                     </span>
-                    7-day free trial
+                    {PAYMENTS_ENABLED ? "7-day free trial" : "Coming Soon"}
                   </div>
                 </div>
               )}
@@ -152,14 +160,15 @@ export default function Pricing() {
               </ul>
 
               {/* CTA */}
-              {tier.name === "Pro" && !PRO_BILLING_ENABLED ? (
-                <Link
-                  href={isSignedIn ? "/dashboard" : "/sign-up"}
+              {tier.name === "Pro" && !PAYMENTS_ENABLED ? (
+                <button
+                  type="button"
+                  onClick={() => setShowPayment(true)}
                   id="pricing-pro-cta"
-                  className="relative z-10 block text-center py-3.5 rounded-xl font-bold text-sm transition-all duration-300 btn-shimmer bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5"
+                  className="relative z-10 block w-full text-center py-3.5 rounded-xl font-bold text-sm transition-all duration-300 btn-shimmer bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 cursor-pointer"
                 >
-                  Free During Beta →
-                </Link>
+                  Upgrade to Pro — Coming Soon
+                </button>
               ) : tier.name === "Pro" && isSignedIn ? (
                 <button
                   type="button"

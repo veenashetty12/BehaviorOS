@@ -275,7 +275,7 @@ export default function HabitsPage() {
                 onClick={() => setShowPaymentModal(true)}
                 className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] shadow-sm transition-all"
               >
-                Upgrade (₹299) ⚡
+                Upgrade to Pro 🚀
               </button>
             )}
             <button onClick={() => setError("")} aria-label="Dismiss error" className="hover:opacity-80">✕</button>

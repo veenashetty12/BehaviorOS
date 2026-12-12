@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { getEffectivePlan, isTrialExpired, trialDaysRemaining } from "@/lib/plan";
+import { getEffectivePlan, isTrialExpired, trialDaysRemaining, PAYMENTS_ENABLED, PLANS } from "@/lib/plan";
 
 describe("Plan & Trial helpers", () => {
+  it("disables payments and marks Pro as unavailable by default", () => {
+    expect(PAYMENTS_ENABLED).toBe(false);
+    expect(PLANS.free.available).toBe(true);
+    expect(PLANS.pro.available).toBe(false);
+  });
   it("returns 'pro' when user.plan === 'pro' regardless of trialEndsAt", () => {
     expect(getEffectivePlan({ plan: "pro", trialEndsAt: null })).toBe("pro");
     expect(getEffectivePlan({ plan: "pro", trialEndsAt: new Date(Date.now() - 86400000) })).toBe("pro");

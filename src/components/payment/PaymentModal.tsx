@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUser } from "@clerk/nextjs";
+import { PAYMENTS_ENABLED } from "@/lib/plan";
 
 declare global {
   interface Window {
@@ -51,6 +52,74 @@ export default function PaymentModal({
   } | null>(null);
 
   if (!isOpen) return null;
+
+  if (!PAYMENTS_ENABLED) {
+    return (
+      <AnimatePresence>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="coming-soon-title"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422] p-6 sm:p-8 shadow-2xl relative overflow-hidden"
+          >
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: "radial-gradient(circle at 50% 0%, rgba(99,102,241,0.12) 0%, transparent 70%)",
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:text-white/40 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+            >
+              ✕
+            </button>
+
+            <div className="relative z-10 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-2xl mx-auto shadow-lg shadow-indigo-600/25">
+                🚀
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/25 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
+                Coming Soon
+              </div>
+
+              <h3
+                id="coming-soon-title"
+                className="text-xl font-bold text-slate-900 dark:text-white tracking-tight"
+              >
+                Pro Plan — Coming Soon! 🚀
+              </h3>
+
+              <p className="text-sm text-slate-600 dark:text-[#94a3b8] leading-relaxed">
+                We&apos;re working on something exciting! Pro features and subscriptions will be available soon. For now, enjoy everything available in your Free plan.
+              </p>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all cursor-pointer mt-2"
+              >
+                Okay, Got it
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </AnimatePresence>
+    );
+  }
 
   const handlePay = async () => {
     setLoading(true);

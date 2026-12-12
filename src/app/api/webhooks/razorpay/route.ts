@@ -1,10 +1,17 @@
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { PAYMENTS_ENABLED } from "@/lib/plan";
 
 // POST /api/webhooks/razorpay — asynchronous payment fulfillment from Razorpay
 // Handles order.paid and payment.captured events even if the user closes their browser
 export async function POST(req: NextRequest) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json(
+      { status: "disabled", message: "Razorpay webhook processing is currently disabled." },
+      { status: 503 }
+    );
+  }
   try {
     const rawBody = await req.text();
     const signature = req.headers.get("x-razorpay-signature");
