@@ -24,28 +24,33 @@ export interface FailurePattern {
 
 const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/**
- * Analyze failure patterns for all habits of a user
- * Lightweight output — safe to serve to mobile
- */
-export async function analyzeFailures(userId: string): Promise<FailurePattern[]> {
-  try {
-    const [habits, habitLogs, checkins] = await Promise.all([
-      prisma.habit.findMany({
-        where: { userId, isArchived: false },
-        select: { id: true, name: true, icon: true },
-      }),
-      prisma.habitLog.findMany({
-        where: { userId },
-        select: { habitId: true, date: true, status: true, failureReason: true },
-      }),
-      prisma.dailyCheckin.findMany({
-        where: { userId },
-        select: { date: true, mood: true, energyLevel: true, sleepHours: true },
-      }),
-    ]);
+export interface FailureHabitInput {
+  id: string;
+  name: string;
+  icon: string | null;
+}
 
-    if (habitLogs.length < 7) return [];
+export interface FailureLogInput {
+  habitId: string;
+  date: Date | string;
+  status: string;
+  failureReason: string | null;
+}
+
+export interface FailureCheckinInput {
+  date: Date | string;
+  mood: string;
+  energyLevel: number;
+  sleepHours: number;
+}
+
+/** Pure failure-pattern analyzer — testable with plain objects and zero DB mocks */
+export function analyzeHabitFailures(
+  habits: FailureHabitInput[],
+  habitLogs: FailureLogInput[],
+  checkins: FailureCheckinInput[]
+): FailurePattern[] {
+  if (habitLogs.length < 7) return [];
 
     // Build date → checkin map for biometric lookups
     const checkinMap = new Map<string, { mood: string; energy: number; sleep: number }>();
@@ -213,6 +218,30 @@ export async function analyzeFailures(userId: string): Promise<FailurePattern[]>
     // Sort: worst habits first
     results.sort((a, b) => b.failureRate - a.failureRate);
     return results;
+}
+
+/**
+ * Analyze failure patterns for all habits of a user
+ * Lightweight output — safe to serve to mobile
+ */
+export async function analyzeFailures(userId: string): Promise<FailurePattern[]> {
+  try {
+    const [habits, habitLogs, checkins] = await Promise.all([
+      prisma.habit.findMany({
+        where: { userId, isArchived: false },
+        select: { id: true, name: true, icon: true },
+      }),
+      prisma.habitLog.findMany({
+        where: { userId },
+        select: { habitId: true, date: true, status: true, failureReason: true },
+      }),
+      prisma.dailyCheckin.findMany({
+        where: { userId },
+        select: { date: true, mood: true, energyLevel: true, sleepHours: true },
+      }),
+    ]);
+
+    return analyzeHabitFailures(habits, habitLogs, checkins);
   } catch (err) {
     logError("failure-analysis-engine", err);
     return [];

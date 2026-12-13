@@ -27,18 +27,21 @@ export const PLANS = {
 
 export interface PlanUser {
   plan: string;
+  proExpiresAt?: Date | null;
   trialEndsAt: Date | null;
   trialStartedAt?: Date | null;
 }
 
 /**
  * Resolves the effective subscription plan for a user.
- * - "pro" if they have an active paid plan
+ * - "pro" if they have an active paid plan (non-expired proExpiresAt, or legacy null)
  * - "trial" if they're within their free trial window
  * - "free" otherwise
  */
 export function getEffectivePlan(user: PlanUser): EffectivePlan {
-  if (user.plan === "pro") return "pro";
+  if (user.plan === "pro" && (!user.proExpiresAt || user.proExpiresAt > new Date())) {
+    return "pro";
+  }
   if (user.trialEndsAt && user.trialEndsAt > new Date()) return "trial";
   return "free";
 }

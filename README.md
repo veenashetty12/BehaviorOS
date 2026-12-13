@@ -1,136 +1,140 @@
 # BehaviorOS
 
-> Intelligence-first behavior tracking platform. Not just another habit tracker — BehaviorOS predicts failure, discovers correlations, and tells you *why* you fail.
+> Personal Behavior Intelligence Platform — discover what drives your habits, understand why routines break, and get data-backed weekly coaching.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square)
-![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=flat-square)
+![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=flat-square)
 ![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?style=flat-square)
+![Vitest](https://img.shields.io/badge/Tests-Vitest%20%2B%20Playwright-6E9F18?style=flat-square)
 
-## What Makes This Different
+---
 
-Every habit tracker lets you check boxes. **BehaviorOS analyzes your behavior patterns:**
+## Core Features
 
-| Feature | What It Does |
+| Area | Features |
 |---|---|
-| **Correlation Engine** | Discovers that "when you sleep <6h, gym fails 80% of the time" |
-| **Failure Analysis** | Finds peak failure days, reasons, and biometric conditions |
-| **Prediction Engine** | Predicts today's failure risk per habit (0-100%) with factors |
-| **Risk Gauge** | Visual risk score hero on dashboard — intelligence-first UI |
-| **Weekly Reports** | Auto-generated behavior insights with actionable recommendations |
+| **Intelligence & Analytics** | Pearson $r$ correlation engine ($n \ge 14$, two-tailed $p < 0.05$ filtering), 4-factor daily risk scoring, failure root-cause analysis, 365-day activity heatmap, habit-stacking co-occurrence Lift, time-of-day performance |
+| **LLM Coaching** | Weekly coaching narrative powered by OpenAI `gpt-4o-mini` (cached weekly in Redis & PostgreSQL) |
+| **Habit & Goal Tracking** | Good/bad habits, daily biometric check-ins (mood, energy 1–10, sleep hours), curated science-backed habit templates, goal linking, streak recovery ("Comeback Card") |
+| **Delivery & Sharing** | Scheduled Vercel Cron jobs (nightly compute, Sunday email digest via Resend + React Email, daily Web Push reminders), shareable `1200×630` OG report cards |
+| **PWA & Privacy** | Installable PWA (`manifest.json` + service worker), GDPR JSON data export, soft-delete account flow |
+| **Billing (Scaffolded)** | Free plan active; Pro plan marked **Coming Soon** with Razorpay checkout/webhooks isolated behind `NEXT_PUBLIC_ENABLE_PAYMENTS` |
+
+---
 
 ## Tech Stack
 
-- **Frontend:** Next.js 16 (App Router, Turbopack), React, TypeScript, Tailwind CSS, Framer Motion, Recharts
-- **Backend:** Next.js API Routes, Prisma ORM
-- **Database:** Neon PostgreSQL (serverless)
-- **Auth:** Clerk (Email/Password, Google OAuth)
-- **Intelligence:** Custom rule-based engines (Pearson correlation, failure analysis, risk prediction)
+- **Frontend:** Next.js 16 (App Router, Webpack build), React 19, TypeScript 5, Tailwind CSS, Framer Motion, Recharts, SWR
+- **Backend:** Next.js API Routes, Prisma ORM 6, Zod validation
+- **Database & Cache:** Neon PostgreSQL (serverless), Upstash Redis (rate limiting + response caching with in-memory fallback)
+- **Auth & Security:** Clerk (`src/proxy.ts`), strict Origin/Referer CSRF validation, Upstash rate limiting (`60 req/min/user`), security headers (CSP, `X-Frame-Options`, `nosniff`)
+- **Intelligence Layer:** Rule-based and statistical engines (Pearson correlation with Student-$t$ $p$-value filtering, failure-pattern aggregation, weighted daily risk scoring), plus an OpenAI `gpt-4o-mini` LLM layer for weekly coaching text
+- **Notifications & Observability:** Resend + React Email, `web-push` (VAPID), Sentry, PostHog
+- **CI/CD & Testing:** Vitest (`@vitest/coverage-v8`), Playwright E2E, GitHub Actions (`.github/workflows/ci.yml`), and `Jenkinsfile` (included for local/self-hosted Windows & Linux Jenkins verification alongside GitHub Actions)
+
+---
 
 ## Architecture
 
 ```
-src/
-├── app/
-│   ├── dashboard/       # Intelligence-first dashboard with risk gauge
-│   ├── analytics/       # Recharts-powered behavior analytics
-│   ├── reports/         # AI-generated weekly behavior reports
-│   ├── habits/          # Habit creation & management
-│   ├── settings/        # User preferences
-│   └── api/
-│       ├── dashboard/   # Aggregated dashboard data
-│       ├── habits/      # CRUD + logging + edit + archive
-│       ├── checkins/    # Daily biometric check-ins
-│       ├── analytics/   # Charts data + correlations + predictions + failure analysis
-│       ├── reports/     # Weekly report generation
-│       ├── settings/    # User preferences
-│       ├── compute/     # Trigger all engines
-│       └── webhooks/    # Clerk webhook handler
-├── components/
-│   ├── dashboard/       # RiskGauge, PredictionCard, CorrelationCard, HabitRow, etc.
-│   └── analytics/       # Recharts chart components
-└── lib/
-    ├── engines/
-    │   ├── correlation.ts    # Pearson correlation engine
-    │   ├── failure-analysis.ts  # Failure pattern analysis
-    │   └── prediction.ts    # Daily risk prediction
-    ├── api-guard.ts     # Auth + rate limiting middleware
-    ├── csrf.ts          # CSRF protection
-    ├── risk.ts          # Risk score utilities
-    ├── timezone.ts      # Timezone-aware date handling
-    ├── use-api.ts       # SWR-based cached API hook
-    └── db.ts            # Prisma client singleton
+Client (Next.js App Router + PWA)
+  │
+  ├── Clerk Proxy Auth (src/proxy.ts)
+  ├── API Guard: CSRF Origin/Referer + Upstash Rate Limit + Zod Validation
+  │
+  ├── /api/checkins ──► after() background compute ──► Correlation & Risk Engines
+  ├── /api/analytics/* ──► Redis Cache / Neon PostgreSQL (Heatmap, Stacks, Time-of-Day, Recovery)
+  ├── /api/reports ──► Weekly Stats + OpenAI gpt-4o-mini Coach (cached in Redis + WeeklyReport)
+  ├── /api/og/report ──► Edge ImageResponse (1200×630 share card)
+  └── /api/cron/* ──► Vercel Cron (nightly compute, Sunday email digest, push reminders)
 ```
 
-## Intelligence Engines
+---
 
-### Correlation Engine
-- Computes Pearson correlation between biometrics (sleep, energy, mood) and per-habit success rates
-- Requires 7+ days of data, only stores moderate/strong correlations
-- Stored in `correlations` table for instant reads
+## Intelligence Layer (Honest Design)
 
-### Failure Analysis Engine
-- Identifies peak failure days (e.g., "You fail meditation 80% on Mondays")
-- Top failure reasons with frequency
-- Biometric conditions that predict failure (low sleep → X% failure rate)
-- Generates actionable recommendations
+1. **Statistical Correlation Engine ([correlation.ts](src/lib/engines/correlation.ts))**
+   - Computes Pearson $r$ between biometrics (`sleep`, `energy`, `mood_score`) and per-habit completion.
+   - Requires at least **14 paired days** (`MIN_PAIRED_DAYS = 14`) and two-tailed **$p < 0.05$** significance via Student's $t$-distribution before persisting results.
+   - Replaces records atomically inside `prisma.$transaction`.
+2. **Rule-Based Daily Risk Scoring ([prediction.ts](src/lib/engines/prediction.ts))**
+   - Pure, explainable 4-factor scoring (today's biometrics, 7-day failure streak, day-of-week history, 30-day failure rate) producing a `0–100` score and factor breakdown.
+   - Intentionally rule-based and explainable rather than black-box ML on small per-user datasets.
+3. **Failure Pattern Analysis ([failure-analysis.ts](src/lib/engines/failure-analysis.ts))**
+   - Identifies peak failure days, top user-reported reasons, and low-sleep/low-energy failure conditions.
+4. **LLM Coaching Narrative ([ai.ts](src/lib/ai.ts))**
+   - Sends weekly metrics and stored correlations to `gpt-4o-mini` for one root-cause insight and one concrete experiment.
 
-### Prediction Engine
-- 4-factor risk scoring: today's biometrics, recent failure streak, day-of-week history, 30-day failure rate
-- Per-habit risk score 0-100 with contributing factors
-- Generates specific recommendations for high-risk habits
+---
 
-## Security
+## Environment Variables
 
-- Clerk authentication with webhook-synced users
-- CSRF protection (Origin validation) on all mutating routes
-- Rate limiting (60 req/min/user)
-- User-scoped database queries (every query filters by userId)
-- CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy headers
-- Zod input validation on all POST/PUT routes
-- Sanitized error logging (no stack traces in responses)
+See [`.env.example`](.env.example) for the complete template:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Yes | Neon PostgreSQL connection string (use pooled `-pooler` URL in serverless) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` | Yes | Clerk authentication and user sync webhook |
+| `CRON_SECRET` | Yes (prod) | Bearer token securing `/api/cron/*` endpoints |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Recommended (prod) | Distributed rate limiting and analytics/AI response caching |
+| `OPENAI_API_KEY` | Optional | Enables `gpt-4o-mini` weekly coaching narratives |
+| `RESEND_API_KEY` | Optional | Enables Sunday email digest delivery |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional | Enables browser Web Push reminders |
+| `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY` | Optional | Error tracking and product funnel analytics |
+| `NEXT_PUBLIC_ENABLE_PAYMENTS` | Optional (`false`) | Keep `false` while Pro is Coming Soon; enables Razorpay checkout when `true` |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_WEBHOOK_SECRET` | Optional | Razorpay checkout & fail-closed webhook verification |
+
+---
 
 ## Getting Started
 
 ```bash
-# Install dependencies
-npm install
+# 1. Install dependencies
+npm ci
 
-# Set up environment variables
+# 2. Configure environment variables
 cp .env.example .env.local
-# Fill in: DATABASE_URL, CLERK keys, CLERK_WEBHOOK_SECRET
+# Fill in DATABASE_URL, Clerk keys, and optional service keys
 
-# Push schema to database
-npx prisma db push
-
-# Generate Prisma client
+# 3. Apply database migrations and generate Prisma client
+npx prisma migrate deploy
 npx prisma generate
 
-# Run development server
+# 4. Run development server
 npm run dev
 ```
 
-## Database Schema
+Production build (Webpack is configured by default for cross-platform stability):
 
-| Model | Purpose |
-|---|---|
-| User | Clerk-synced user with timezone, plan, preferences |
-| Habit | Trackable habits (good/bad type, category, frequency) |
-| HabitLog | Daily completion records (status, failure reason) |
-| DailyCheckin | Mood, energy (1-10), sleep hours per day |
-| Goal | Long-term goals linked to habits |
-| Correlation | Computed behavior correlations cache |
-| WeeklyReport | Generated weekly insight reports |
-| Prediction | Daily risk predictions per habit |
+```bash
+npm run build
+npm start
+```
 
-## Performance
+---
 
-- **SWR caching**: Pages load instantly from cache, revalidate in background
-- **Lazy-loaded charts**: Recharts only downloads when user visits analytics
-- **Server-side engines**: All computation runs server-side (safe for low-end mobile)
-- **Lightweight API responses**: < 5KB per response
-- **Dynamic Three.js import**: Landing page 3D scene loaded with `next/dynamic`
+## Testing & CI
 
-## License
+```bash
+# TypeScript & ESLint
+npx tsc --noEmit
+npm run lint
 
-MIT
+# Unit tests + v8 coverage (real engine modules, CSRF, plan, timezone, risk, cache)
+npm run test:coverage
+
+# Playwright E2E smoke tests (requires running app)
+npx playwright test
+```
+
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs type-check, lint, `test:coverage`, and production build on PRs and pushes to `main`.
+- **Jenkins** (`Jenkinsfile`) mirrors the same stages for local/self-hosted Windows or Linux CI verification.
+
+---
+
+## Known Limitations & Roadmap
+
+- **Payments:** Pro subscriptions and Razorpay flows are disabled (`NEXT_PUBLIC_ENABLE_PAYMENTS` off) until launch; Pro currently displays a Coming Soon modal.
+- **PWA Icons:** Placeholder icons in `public/icons/` should be replaced with final branded 192×192 and 512×512 artwork before public launch.
+- **Future ML Evolution:** Once users accumulate 60+ days of paired logs, rule-based risk weights can be benchmarked against lightweight per-user logistic regression using current rules as the baseline.

@@ -25,7 +25,9 @@ async function getRatelimit() {
         token: process.env.UPSTASH_REDIS_REST_TOKEN!,
       });
       _ratelimit = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(60, "1 m"), analytics: true });
-    } catch {}
+    } catch (err) {
+      logError("ratelimit-init", err);
+    }
   }
   return _ratelimit;
 }

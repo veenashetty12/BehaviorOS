@@ -69,11 +69,18 @@ describe("CSRF validateOrigin (real module)", () => {
     ).toBe(false);
   });
 
-  it("blocks malformed origin URLs", () => {
+  it("blocks malformed origin URLs and requests missing both origin and referer", () => {
     expect(
       validateOrigin(
         makeReq("POST", {
           origin: "not-a-valid-url",
+          host: "app.behavioros.com",
+        })
+      )
+    ).toBe(false);
+    expect(
+      validateOrigin(
+        makeReq("POST", {
           host: "app.behavioros.com",
         })
       )

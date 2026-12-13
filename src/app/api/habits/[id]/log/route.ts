@@ -48,10 +48,21 @@ export async function POST(
   if (!habit) return NextResponse.json({ error: "Habit not found" }, { status: 404 });
 
   // Calculate target date (defaults to today in user timezone)
-  let targetDate = getTodayForTimezone(userRecord?.timezone || "Asia/Kolkata");
+  const todayDate = getTodayForTimezone(userRecord?.timezone || "Asia/Kolkata");
+  let targetDate = todayDate;
   if (parsed.data.date) {
     const [y, m, d] = parsed.data.date.split("-").map(Number);
     targetDate = new Date(Date.UTC(y, m - 1, d));
+
+    const maxPastDate = new Date(todayDate);
+    maxPastDate.setUTCDate(maxPastDate.getUTCDate() - 90);
+
+    if (targetDate > todayDate) {
+      return NextResponse.json({ error: "Cannot log habits for future dates" }, { status: 400 });
+    }
+    if (targetDate < maxPastDate) {
+      return NextResponse.json({ error: "Cannot backfill logs older than 90 days" }, { status: 400 });
+    }
   }
 
   try {

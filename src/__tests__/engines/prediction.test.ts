@@ -1,85 +1,78 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
+import { scoreHabitRisk, computeAllHabitRisks } from "@/lib/engines/prediction";
 
-describe("Prediction Engine — risk scoring logic", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+describe("Prediction Engine (real module)", () => {
+  const habit = { id: "h1", name: "Morning Run", icon: "🏃", habitType: "good" };
+
+  it("scores high/critical risk when sleep < 6h, energy <= 3, stressed mood, and recent failures", () => {
+    const res = scoreHabitRisk({
+      habit,
+      todayCheckin: { sleepHours: 5, energyLevel: 2, mood: "stressed" },
+      recentLogs: [
+        { habitId: "h1", date: "2026-12-01", status: "failed" },
+        { habitId: "h1", date: "2026-12-02", status: "failed" },
+        { habitId: "h1", date: "2026-12-03", status: "failed" },
+      ],
+      monthLogs: [],
+      todayDow: "Monday",
+    });
+
+    expect(res.riskScore).toBe(85); // 25 + 20 + 15 + 25
+    expect(res.riskLevel).toBe("critical");
+    expect(res.recommendation).toBeTruthy();
+    expect(res.riskFactors[0].impact).toBe(25);
   });
 
-  it("scores 100% streak risk for 0 recent completions with long history", () => {
-    const risk = streakRisk({ recentCompletions: 0, historicRate: 0.8, daysSinceStart: 30 });
-    expect(risk).toBe(100);
+  it("caps riskScore at 100", () => {
+    const monthLogs = Array.from({ length: 10 }, (_, i) => ({
+      habitId: "h1",
+      date: new Date(Date.UTC(2026, 10, 2 + i * 7)), // Mondays
+      status: "failed",
+    }));
+
+    const res = scoreHabitRisk({
+      habit,
+      todayCheckin: { sleepHours: 4.5, energyLevel: 2, mood: "stressed" },
+      recentLogs: monthLogs.slice(0, 4),
+      monthLogs,
+      todayDow: "Monday",
+    });
+
+    expect(res.riskScore).toBe(100);
+    expect(res.riskLevel).toBe("critical");
   });
 
-  it("scores 0% streak risk for perfect recent completions", () => {
-    const risk = streakRisk({ recentCompletions: 7, historicRate: 0.9, daysSinceStart: 60 });
-    expect(risk).toBe(0);
+  it("scores low risk with healthy biometrics and zero failures", () => {
+    const res = scoreHabitRisk({
+      habit,
+      todayCheckin: { sleepHours: 8, energyLevel: 9, mood: "happy" },
+      recentLogs: [{ habitId: "h1", date: "2026-12-01", status: "completed" }],
+      monthLogs: [],
+      todayDow: "Tuesday",
+    });
+
+    expect(res.riskScore).toBe(0);
+    expect(res.riskLevel).toBe("low");
+    expect(res.recommendation).toBeNull();
   });
 
-  it("increases risk as recentCompletions decreases", () => {
-    const r1 = streakRisk({ recentCompletions: 5, historicRate: 0.8, daysSinceStart: 30 });
-    const r2 = streakRisk({ recentCompletions: 3, historicRate: 0.8, daysSinceStart: 30 });
-    const r3 = streakRisk({ recentCompletions: 1, historicRate: 0.8, daysSinceStart: 30 });
-    expect(r1).toBeLessThan(r2);
-    expect(r2).toBeLessThan(r3);
-  });
+  it("sorts batch predictions highest risk first", () => {
+    const results = computeAllHabitRisks({
+      habits: [
+        { id: "h_easy", name: "Water", icon: "💧", habitType: "good" },
+        { id: "h_hard", name: "Run", icon: "🏃", habitType: "good" },
+      ],
+      todayCheckin: { sleepHours: 5.5, energyLevel: 5, mood: "neutral" },
+      recentLogs: [
+        { habitId: "h_hard", date: "2026-12-01", status: "failed" },
+        { habitId: "h_hard", date: "2026-12-02", status: "failed" },
+        { habitId: "h_hard", date: "2026-12-03", status: "failed" },
+      ],
+      monthLogs: [],
+      todayDow: "Wednesday",
+    });
 
-  it("caps risk between 0 and 100", () => {
-    const high = streakRisk({ recentCompletions: 0, historicRate: 0, daysSinceStart: 100 });
-    const low = streakRisk({ recentCompletions: 7, historicRate: 1, daysSinceStart: 1 });
-    expect(high).toBeGreaterThanOrEqual(0);
-    expect(high).toBeLessThanOrEqual(100);
-    expect(low).toBeGreaterThanOrEqual(0);
-    expect(low).toBeLessThanOrEqual(100);
-  });
-
-  it("builds correct prediction categories", () => {
-    expect(riskCategory(80)).toBe("high");
-    expect(riskCategory(50)).toBe("medium");
-    expect(riskCategory(20)).toBe("low");
-  });
-
-  it("generates correct streak date string for today", () => {
-    const today = new Date("2024-06-15");
-    const dateStr = formatDate(today);
-    expect(dateStr).toBe("2024-06-15");
-  });
-
-  it("deleteMany scope fix — query uses both userId and date", () => {
-    // Simulate the fixed query shape from prediction.ts
-    const userId = "user_123";
-    const today = "2024-06-15";
-    const query = { where: { userId, date: today } };
-    // Must include both userId and date — not just userId
-    expect(query.where).toHaveProperty("userId", userId);
-    expect(query.where).toHaveProperty("date", today);
-    expect(Object.keys(query.where)).toHaveLength(2);
+    expect(results[0].habitId).toBe("h_hard");
+    expect(results[0].riskScore).toBeGreaterThan(results[1].riskScore);
   });
 });
-
-// Pure helpers mirrored from prediction engine
-function streakRisk({
-  recentCompletions,
-  historicRate,
-  daysSinceStart,
-}: {
-  recentCompletions: number;
-  historicRate: number;
-  daysSinceStart: number;
-}): number {
-  if (daysSinceStart < 7) return 0; // not enough data
-  const maxRecent = 7;
-  const recentRate = recentCompletions / maxRecent;
-  const dropOff = Math.max(0, historicRate - recentRate);
-  const rawRisk = dropOff * 100 + (recentRate === 0 ? 20 : 0);
-  return Math.min(100, Math.max(0, Math.round(rawRisk)));
-}
-
-function riskCategory(risk: number): "low" | "medium" | "high" {
-  if (risk >= 70) return "high";
-  if (risk >= 40) return "medium";
-  return "low";
-}
-
-function formatDate(d: Date): string {
-  return d.toISOString().split("T")[0];
-}

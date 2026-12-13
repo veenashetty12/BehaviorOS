@@ -19,6 +19,7 @@ model User {
   name      String?
   timezone  String   @default("Asia/Kolkata")
   plan      String   @default("free") // "free" | "pro" | "trial"
+  proExpiresAt DateTime? // Paid Pro subscription expiry
   emailReports  Boolean @default(true)
   dailyReminder Boolean @default(false)
   onboardingCompleted Boolean @default(false)
@@ -32,6 +33,7 @@ model User {
 
   // Relations
   habits            Habit[]
+  habitLogs         HabitLog[]
   checkins          DailyCheckin[]
   goals             Goal[]
   correlations      Correlation[]
@@ -88,6 +90,7 @@ model HabitLog {
 
   // Relations
   habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([habitId, date])  // One log per habit per day
   @@index([userId, date])
@@ -159,14 +162,14 @@ model GoalHabit {
 model Correlation {
   id               String   @id @default(cuid())
   userId           String
-  variableA        String   // sleep_hours, energy_level, mood_encoded, or habitId
-  variableB        String   // habitId
-  variableBName    String   // Human-readable habit name
+  variableA        String   // sleep, energy, mood_score
+  variableB        String   // habit:<name> or biometric variable
+  variableBName    String   // Human-readable habit or variable name
   correlationValue Float    // -1.0 to 1.0 (Pearson r)
-  sampleSize       Int      // Days used in calculation
-  confidence       Float    // 0.0 to 1.0 (derived from p-value)
-  strengthLabel    String   // insufficient, weak, moderate, strong
-  insight          String   // "Sleep → Morning Run: 82% completion when sleep ≥7h"
+  sampleSize       Int      // Paired days used in calculation (>= 14)
+  confidence       Float    // 0.0 to 1.0 (1 - two-tailed p-value)
+  strengthLabel    String   // weak, moderate, strong
+  insight          String   // "On days with higher sleep, you complete \"Run\" more often (r = 0.70, 18 days)."
   computedAt       DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -209,7 +212,7 @@ model Prediction {
   date        DateTime @db.Date
   riskScore   Int      // 0-100
   riskLevel   String   // low, moderate, high, critical
-  riskFactors Json     // [{ reason: string, weight: number }]
+  riskFactors Json     // [{ factor: string, impact: number }]
   dataPoints  Int      // Days of data used — gate display if < 7
   computedAt  DateTime @default(now())
 
