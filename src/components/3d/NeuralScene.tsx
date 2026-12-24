@@ -5,29 +5,42 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial } from "@react-three/drei";
 import * as THREE from "three";
 
+// Deterministic PRNG (Mulberry32) so particle positions are pure across renders
+function createSeededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // Dual-color particle field
 function ParticleField() {
   const ref = useRef<THREE.Points>(null);
   const ref2 = useRef<THREE.Points>(null);
 
   const particles1 = useMemo(() => {
+    const rand = createSeededRandom(42);
     const count = 160;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 12;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+      positions[i * 3] = (rand() - 0.5) * 12;
+      positions[i * 3 + 1] = (rand() - 0.5) * 12;
+      positions[i * 3 + 2] = (rand() - 0.5) * 6;
     }
     return positions;
   }, []);
 
   const particles2 = useMemo(() => {
+    const rand = createSeededRandom(1337);
     const count = 90;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 8;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 4;
+      positions[i * 3] = (rand() - 0.5) * 8;
+      positions[i * 3 + 1] = (rand() - 0.5) * 8;
+      positions[i * 3 + 2] = (rand() - 0.5) * 4;
     }
     return positions;
   }, []);

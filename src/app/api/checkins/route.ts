@@ -5,6 +5,7 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { getTodayForTimezone } from "@/lib/timezone";
+import { invalidateCache } from "@/lib/cache";
 
 const checkinSchema = z.object({
   mood: z.enum(["happy", "excited", "neutral", "tired", "stressed"]),
@@ -40,7 +41,12 @@ export async function POST(req: NextRequest) {
   if (isGuardError(guard)) return guard;
   const { userId } = guard;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = checkinSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
@@ -74,6 +80,8 @@ export async function POST(req: NextRequest) {
         note: parsed.data.note,
       },
     });
+
+    await invalidateCache(`analytics:${userId}`);
 
     // Trigger engine recomputation in background (non-blocking for mobile speed)
     const tz = userRecord?.timezone || "Asia/Kolkata";

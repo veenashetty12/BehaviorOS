@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { apiGuard, isGuardError } from "@/lib/api-guard";
+import { validateOrigin } from "@/lib/csrf";
+import { invalidateCache } from "@/lib/cache";
 import { computeCorrelations } from "@/lib/engines/correlation";
 import { analyzeFailures } from "@/lib/engines/failure-analysis";
 import { predictRisks } from "@/lib/engines/prediction";
@@ -8,22 +10,25 @@ import { predictRisks } from "@/lib/engines/prediction";
 // POST /api/demo/seed — seeds 14 days of realistic behavioral & biometric data
 // so the user can immediately experience the Pearson Correlation Engine,
 // Failure Root Cause Analysis, and Risk Gauge.
-export async function POST() {
+export async function POST(req: NextRequest) {
+  if (!validateOrigin(req)) {
+    return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
+  }
   const guard = await apiGuard();
   if (isGuardError(guard)) return guard;
   const { userId } = guard;
 
   try {
-    // 1. Ensure user record exists
+    // 1. Ensure user record exists (never escalate plan via demo seed)
     const user = await prisma.user.upsert({
       where: { id: userId },
       update: { onboardingCompleted: true },
       create: {
         id: userId,
-        email: "demo@behavioros.local",
+        email: `${userId}@temp.behavioros.app`,
         name: "Member",
         timezone: "Asia/Kolkata",
-        plan: "pro", // Grant Pro in demo mode to showcase full engine
+        plan: "free",
         onboardingCompleted: true,
       },
     });
@@ -196,12 +201,13 @@ export async function POST() {
       await prisma.habitLog.create({ data: l });
     }
 
-    // 5. Run the 3 analytical engines in parallel
+    // 5. Run the 3 analytical engines in parallel & invalidate analytics cache
     const [correlations, failures, predictions] = await Promise.all([
       computeCorrelations(userId),
       analyzeFailures(userId),
       predictRisks(userId, tz),
     ]);
+    await invalidateCache(`analytics:${userId}`);
 
     return NextResponse.json({
       success: true,

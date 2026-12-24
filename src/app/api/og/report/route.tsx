@@ -1,17 +1,25 @@
 import { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
   try {
-    const userId = req.nextUrl.searchParams.get("userId");
+    const { userId: authedUserId } = await auth();
+    if (!authedUserId) {
+      return new Response("Unauthorized", { status: 401 });
+    }
+
+    const requestedUserId = req.nextUrl.searchParams.get("userId");
     const reportId = req.nextUrl.searchParams.get("reportId");
 
-    if (!userId) {
-      return new Response("Missing userId", { status: 400 });
+    if (requestedUserId && requestedUserId !== authedUserId) {
+      return new Response("Forbidden", { status: 403 });
     }
+
+    const userId = authedUserId;
 
     // Fetch user and their latest report
     const user = await prisma.user.findUnique({

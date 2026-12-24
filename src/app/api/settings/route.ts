@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
+import { isValidTimezone } from "@/lib/timezone";
 
 const settingsSchema = z.object({
-  timezone: z.string().optional(),
+  timezone: z.string().min(1).max(100).refine(isValidTimezone, "Invalid IANA timezone").optional(),
   emailReports: z.boolean().optional(),
   dailyReminder: z.boolean().optional(),
 });
@@ -32,11 +33,11 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data: user });
   } catch (err) {
-    console.error('[settings API]', err instanceof Error ? err.message : 'Unknown error');
-    // Return resilient defaults so the settings page renders smoothly even if DB reconnects
+    logError("settings GET", err);
+    // Return safe Free defaults so the settings page renders smoothly even if DB reconnects
     return NextResponse.json({
       success: true,
-      data: { timezone: "Asia/Kolkata", plan: "pro", emailReports: true, dailyReminder: false },
+      data: { timezone: "Asia/Kolkata", plan: "free", emailReports: true, dailyReminder: false },
     });
   }
 }
@@ -48,7 +49,12 @@ export async function PUT(req: NextRequest) {
   if (isGuardError(guard)) return guard;
   const { userId } = guard;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = settingsSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
@@ -60,7 +66,7 @@ export async function PUT(req: NextRequest) {
       update: parsed.data,
       create: {
         id: userId,
-        email: "",  // Will be updated by webhook
+        email: `${userId}@temp.behavioros.app`,
         ...parsed.data,
       },
       select: { timezone: true, plan: true, emailReports: true, dailyReminder: true },
@@ -68,7 +74,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: user });
   } catch (err) {
-    console.error('[settings API]', err instanceof Error ? err.message : 'Unknown error');
+    logError("settings PUT", err);
     return NextResponse.json({ error: "Failed to save settings" }, { status: 500 });
   }
 }

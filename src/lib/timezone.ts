@@ -7,15 +7,29 @@
  *
  * Example: User in IST at 11:30 PM → July 30 (not July 31 UTC)
  */
+export function isValidTimezone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function getTodayForTimezone(timezone: string = "Asia/Kolkata"): Date {
-  // Get current date string in user's timezone
-  const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const dateStr = formatter.format(new Date()); // "2026-07-30"
+  // Get current date string in user's timezone, falling back to UTC if invalid
+  let dateStr: string;
+  try {
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    dateStr = formatter.format(new Date()); // "2026-07-30"
+  } catch {
+    dateStr = new Date().toISOString().split("T")[0];
+  }
 
   // Parse as UTC midnight
   const [year, month, day] = dateStr.split("-").map(Number);

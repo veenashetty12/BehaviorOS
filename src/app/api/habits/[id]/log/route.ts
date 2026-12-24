@@ -4,6 +4,7 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { getTodayForTimezone } from "@/lib/timezone";
+import { invalidateCache } from "@/lib/cache";
 
 const logSchema = z.object({
   status: z.enum(["completed", "skipped", "failed", "avoided", "pending"]),
@@ -27,7 +28,12 @@ export async function POST(
 
   const { id: habitId } = await params;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = logSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
@@ -71,6 +77,7 @@ export async function POST(
       await prisma.habitLog.deleteMany({
         where: { habitId, userId, date: targetDate },
       });
+      await invalidateCache(`analytics:${userId}`);
       return NextResponse.json({ success: true, data: null });
     }
 
@@ -93,6 +100,7 @@ export async function POST(
         completedAt: isDone ? new Date() : null,
       },
     });
+    await invalidateCache(`analytics:${userId}`);
     return NextResponse.json({ success: true, data: log });
   } catch (err) {
     logError("habit-log POST", err);

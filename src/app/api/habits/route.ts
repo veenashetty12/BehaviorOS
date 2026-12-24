@@ -61,7 +61,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Maximum 50 active habits allowed" }, { status: 400 });
   }
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = createHabitSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });

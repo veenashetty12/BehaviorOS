@@ -72,13 +72,20 @@ export async function POST(req: NextRequest) {
     const now = new Date();
     const trialEndsAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-    await prisma.user.update({
-      where: { id: userId },
+    const updated = await prisma.user.updateMany({
+      where: { id: userId, trialStartedAt: null, plan: { not: "pro" } },
       data: {
         trialStartedAt: now,
         trialEndsAt,
       },
     });
+
+    if (updated.count === 0) {
+      return NextResponse.json(
+        { error: "7-day free trial has already been used" },
+        { status: 400 }
+      );
+    }
 
     return NextResponse.json({
       data: {

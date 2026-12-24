@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Icon3D, { type Icon3DVariant } from "@/components/ui/Icon3D";
 
 const features = [
   {
@@ -150,13 +151,25 @@ export default function BentoGrid() {
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-5">
-                  {/* SVG icon box */}
-                  <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center border border-slate-200 dark:border-white/8 ${f.iconColor} transition-all duration-300 group-hover:scale-110 shadow-xs`}
-                    style={{ background: `${f.glow}` }}
+                  {/* 3D Icon box */}
+                  <Icon3D
+                    variant={
+                      (f.iconColor.includes("indigo")
+                        ? "indigo"
+                        : f.iconColor.includes("violet")
+                        ? "violet"
+                        : f.iconColor.includes("emerald")
+                        ? "emerald"
+                        : f.iconColor.includes("amber")
+                        ? "amber"
+                        : f.iconColor.includes("rose")
+                        ? "rose"
+                        : "sky") as Icon3DVariant
+                    }
+                    size="md"
                   >
                     {f.icon}
-                  </div>
+                  </Icon3D>
 
                   <div className="flex items-center gap-2">
                     {/* Live indicator for free card */}

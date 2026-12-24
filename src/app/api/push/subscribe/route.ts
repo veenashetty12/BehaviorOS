@@ -1,30 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { logError } from "@/lib/api-guard";
+import { logError, apiGuard, isGuardError } from "@/lib/api-guard";
+import { validateOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/db";
-import { apiGuard, isGuardError } from "@/lib/api-guard";
 import { z } from "zod";
 
 export const runtime = "nodejs";
 
+const httpsEndpointSchema = z
+  .string()
+  .url()
+  .max(2048)
+  .refine((val) => {
+    try {
+      return new URL(val).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Push endpoint must use HTTPS");
+
 const SubscribeSchema = z.object({
-  endpoint: z.string().url(),
+  endpoint: httpsEndpointSchema,
   keys: z.object({
-    p256dh: z.string().min(1),
-    auth: z.string().min(1),
+    p256dh: z.string().min(1).max(512),
+    auth: z.string().min(1).max(512),
   }),
 });
-
-function validateOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  const host = req.headers.get("host");
-  if (!origin || !host) return false;
-  try {
-    const parsed = new URL(origin);
-    return parsed.host === host;
-  } catch {
-    return false;
-  }
-}
 
 export async function POST(req: NextRequest) {
   if (!validateOrigin(req)) {
@@ -47,12 +47,11 @@ export async function POST(req: NextRequest) {
 
     const { endpoint, keys } = parsed.data;
 
-    // PushSubscription model is in schema — use type assertion for new model
     const db = prisma as unknown as {
       pushSubscription: {
         upsert: (args: {
           where: { endpoint: string };
-          update: { keys: unknown };
+          update: { keys: unknown; userId: string };
           create: { endpoint: string; keys: unknown; userId: string };
         }) => Promise<{ id: string }>;
       };
@@ -60,7 +59,7 @@ export async function POST(req: NextRequest) {
 
     await db.pushSubscription.upsert({
       where: { endpoint },
-      update: { keys },
+      update: { keys, userId },
       create: { endpoint, keys, userId },
     });
 

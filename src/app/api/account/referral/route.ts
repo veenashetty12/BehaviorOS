@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "crypto";
 import { prisma } from "@/lib/db";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
@@ -8,7 +9,7 @@ export const runtime = "nodejs";
 
 function generateReferralCode(userId: string): string {
   const suffix = userId.replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase();
-  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const rand = randomBytes(3).toString("hex").toUpperCase();
   return `BOS-${suffix}-${rand}`;
 }
 
@@ -103,14 +104,18 @@ export async function POST(req: NextRequest) {
     const baseDate = currentUser.trialEndsAt && currentUser.trialEndsAt > now ? currentUser.trialEndsAt : now;
     const extendedTrialEnd = new Date(baseDate.getTime() + 14 * 24 * 60 * 60 * 1000);
 
-    await prisma.user.update({
-      where: { id: userId },
+    const updated = await prisma.user.updateMany({
+      where: { id: userId, referredBy: null },
       data: {
         referredBy: code,
         trialStartedAt: now,
         trialEndsAt: extendedTrialEnd,
       },
     });
+
+    if (updated.count === 0) {
+      return NextResponse.json({ error: "Referral code already applied" }, { status: 400 });
+    }
 
     return NextResponse.json({
       data: {

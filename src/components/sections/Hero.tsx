@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { useDeviceCapability } from "@/lib/hooks/useDeviceCapability";
+import Icon3D, { type Icon3DVariant } from "@/components/ui/Icon3D";
 
 const NeuralScene = dynamic(() => import("@/components/3d/NeuralScene"), {
   ssr: false,
@@ -15,7 +16,7 @@ const sentence = {
   hidden: { opacity: 1 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.3 },
+    transition: { staggerChildren: 0.065, delayChildren: 0.25 },
   },
 };
 
@@ -24,28 +25,41 @@ const wordAnim = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
-// Floating stat chip component
-function StatChip({
-  emoji,
-  text,
+// Floating 3D stat chip inspired by 3dicons.co + Supahero
+function StatChip3D({
+  icon,
+  variant,
+  title,
+  subtitle,
   className,
   delay,
 }: {
-  emoji: string;
-  text: string;
+  icon: React.ReactNode;
+  variant: Icon3DVariant;
+  title: string;
+  subtitle: string;
   className: string;
   delay: number;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.8, y: 10 }}
+      initial={{ opacity: 0, scale: 0.85, y: 14 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ delay, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }}
-      className={`absolute hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-white/80 shadow-md dark:shadow-none ${className}`}
-      style={{ animation: `float ${4 + delay}s ease-in-out infinite ${delay}s` }}
+      transition={{ delay, duration: 0.55, ease: [0.22, 1, 0.36, 1] as const }}
+      className={`absolute hidden lg:flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/85 dark:bg-[#111322]/80 border border-slate-200/80 dark:border-white/10 backdrop-blur-xl shadow-xl shadow-indigo-950/10 dark:shadow-black/40 ${className}`}
+      style={{ animation: `float ${4.5 + delay}s ease-in-out infinite ${delay}s` }}
     >
-      <span>{emoji}</span>
-      <span>{text}</span>
+      <Icon3D variant={variant} size="sm">
+        {icon}
+      </Icon3D>
+      <div className="text-left">
+        <div className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">
+          {title}
+        </div>
+        <div className="text-[11px] text-slate-500 dark:text-white/45 leading-tight mt-0.5">
+          {subtitle}
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -59,33 +73,32 @@ export default function Hero() {
     offset: ["start start", "end start"],
   });
 
-  const sceneOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-  const sceneScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.85]);
-  const textY = useTransform(scrollYProgress, [0, 0.4], [0, -50]);
+  const sceneOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+  const sceneScale = useTransform(scrollYProgress, [0, 0.55], [1, 0.86]);
+  const textY = useTransform(scrollYProgress, [0, 0.45], [0, -56]);
+  const telemetryY = useTransform(scrollYProgress, [0, 0.5], [0, -28]);
 
   return (
     <section
       ref={containerRef}
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
+      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-16 pb-20"
     >
       {/* Multi-layer ambient background */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Main orb — drifts slowly */}
         <div
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full animate-orb-drift"
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] rounded-full animate-orb-drift"
           style={{
-            background: "radial-gradient(circle, rgba(99,102,241,0.12) 0%, rgba(124,58,237,0.07) 40%, transparent 70%)",
+            background:
+              "radial-gradient(circle, rgba(99,102,241,0.14) 0%, rgba(124,58,237,0.08) 40%, transparent 70%)",
           }}
         />
-        {/* Secondary orb */}
         <div
-          className="absolute top-1/2 left-1/4 w-[400px] h-[400px] rounded-full"
+          className="absolute top-1/2 left-1/4 w-[420px] h-[420px] rounded-full"
           style={{
-            background: "radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(168,85,247,0.09) 0%, transparent 70%)",
             animation: "orb-drift 16s ease-in-out infinite reverse",
           }}
         />
-        {/* Grid lines overlay */}
         <div
           className="absolute inset-0 opacity-[0.03]"
           style={{
@@ -98,7 +111,7 @@ export default function Hero() {
         />
       </div>
 
-      {/* 3D Scene layer */}
+      {/* Scroll-driven 3D Neural Scene */}
       <motion.div
         style={{ opacity: sceneOpacity, scale: sceneScale }}
         className="absolute inset-0 pointer-events-none"
@@ -106,28 +119,61 @@ export default function Hero() {
         <NeuralScene canRender3D={canRender3D} />
       </motion.div>
 
-      {/* Floating stat chips */}
-      <StatChip emoji="🔥" text="82 streak · Peak day" className="-left-4 top-[38%]" delay={1.2} />
-      <StatChip emoji="⚡" text="+15 pts · Exercise done" className="-right-4 top-[42%]" delay={1.5} />
-      <StatChip emoji="🧠" text="AI insight ready" className="left-8 bottom-[28%]" delay={1.8} />
+      {/* Tactile 3D Floating Chips */}
+      <StatChip3D
+        variant="amber"
+        title="82-day streak"
+        subtitle="Peak consistency"
+        className="left-6 xl:left-14 top-[34%]"
+        delay={1.1}
+        icon={
+          <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+            <path d="M13.5 2.25L6 13.5h5.25L10.5 21.75 18 10.5h-5.25L13.5 2.25z" />
+          </svg>
+        }
+      />
+      <StatChip3D
+        variant="emerald"
+        title="Sleep → Focus"
+        subtitle="r = 0.74 (p < 0.01)"
+        className="right-6 xl:right-14 top-[38%]"
+        delay={1.35}
+        icon={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 17l6-6 4 4 8-8" />
+          </svg>
+        }
+      />
+      <StatChip3D
+        variant="violet"
+        title="Failure Risk: 18%"
+        subtitle="Low risk · 7.8h sleep"
+        className="left-10 xl:left-24 bottom-[22%]"
+        delay={1.6}
+        icon={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364 6.364l-2.121-2.121M8.757 8.757L6.636 6.636m11.728 0l-2.121 2.121M8.757 15.243l-2.121 2.121" />
+          </svg>
+        }
+      />
 
-      {/* Text content */}
+      {/* Supahero Text Content */}
       <motion.div
         style={{ y: textY }}
-        className="relative z-10 text-center px-6 max-w-4xl mx-auto pt-24"
+        className="relative z-10 text-center px-6 max-w-4xl mx-auto pt-20"
       >
-        {/* Beta badge */}
+        {/* Status pill */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-8 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium glow-ring"
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 mb-8 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-medium glow-ring backdrop-blur-md"
         >
-          <span className="relative flex h-1.5 w-1.5">
+          <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-400" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" />
           </span>
-          Behavior Intelligence Platform — Beta
+          Behavior Intelligence Platform · Statistical Engine v2
         </motion.div>
 
         {/* Headline */}
@@ -135,7 +181,7 @@ export default function Hero() {
           variants={sentence}
           initial="hidden"
           animate="visible"
-          className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
+          className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.04] mb-6 text-slate-900 dark:text-white"
         >
           <motion.span variants={wordAnim}>Understand </motion.span>
           <motion.span variants={wordAnim} className="text-shimmer">
@@ -152,10 +198,10 @@ export default function Hero() {
         <motion.p
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.75, duration: 0.55 }}
-          className="text-base md:text-lg text-slate-600 dark:text-white/45 max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
+          transition={{ delay: 0.7, duration: 0.55 }}
+          className="text-base md:text-lg text-slate-600 dark:text-white/50 max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
         >
-          BehaviorOS correlates your sleep, energy, and mood to reveal the hidden
+          BehaviorOS correlates your sleep, energy, and mood to uncover the hidden
           patterns behind your habits — then predicts failure before it happens.
         </motion.p>
 
@@ -163,7 +209,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.95, duration: 0.5 }}
+          transition={{ delay: 0.9, duration: 0.5 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <Link
@@ -176,39 +222,46 @@ export default function Hero() {
           <a
             href="#demo"
             id="hero-secondary-cta"
-            className="group w-full sm:w-auto px-8 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/12 dark:hover:border-white/25 rounded-xl font-semibold text-base transition-all duration-300 hover:-translate-y-0.5 shadow-xs dark:shadow-none"
+            className="group w-full sm:w-auto px-8 py-3.5 bg-white/80 hover:bg-white text-slate-800 border border-slate-200 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/12 dark:hover:border-white/25 rounded-xl font-semibold text-base transition-all duration-300 hover:-translate-y-0.5 shadow-xs dark:shadow-none backdrop-blur-md"
           >
-            See it in action
+            Try live risk simulator
           </a>
         </motion.div>
 
-        {/* Social proof micro-strip */}
+        {/* Supahero live telemetry preview strip */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="mt-8 flex flex-col items-center gap-3"
+          style={{ y: telemetryY }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.05, duration: 0.6 }}
+          className="mt-10 mx-auto max-w-xl rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-white/[0.03] backdrop-blur-xl px-5 py-3.5 shadow-lg shadow-slate-900/5 dark:shadow-black/30"
         >
-          <div className="flex items-center gap-3">
-            {/* Avatar stack */}
-            <div className="flex -space-x-2">
-              {["AK", "SR", "MJ", "PV", "KR"].map((initials, i) => (
-                <div
-                  key={i}
-                  className="w-7 h-7 rounded-full border-2 border-white dark:border-[#08080f] flex items-center justify-center text-[9px] font-bold text-white shadow-xs"
-                  style={{
-                    background: `hsl(${230 + i * 20}, 70%, 50%)`,
-                  }}
-                >
-                  {initials}
-                </div>
-              ))}
+          <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-white/10 text-center">
+            <div className="px-2">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-white/35 font-semibold">
+                Check-in
+              </div>
+              <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                &lt; 60 sec
+              </div>
             </div>
-            <span className="text-xs text-slate-500 dark:text-white/40">
-              Joined by <span className="text-slate-800 dark:text-white/70 font-bold">2,400+</span> students &amp; engineers
-            </span>
+            <div className="px-2">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-white/35 font-semibold">
+                Confidence
+              </div>
+              <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                p &lt; 0.05
+              </div>
+            </div>
+            <div className="px-2">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-white/35 font-semibold">
+                Joined by
+              </div>
+              <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                2,400+ builders
+              </div>
+            </div>
           </div>
-          <p className="text-xs text-slate-400 dark:text-white/20">No credit card required · Free forever plan available</p>
         </motion.div>
       </motion.div>
 
@@ -216,11 +269,13 @@ export default function Hero() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.6 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        transition={{ delay: 1.5 }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
-        <span className="text-xs text-slate-400 dark:text-white/20 tracking-widest uppercase font-semibold">Scroll</span>
-        <div className="relative w-px h-10 bg-gradient-to-b from-indigo-500/50 to-transparent">
+        <span className="text-[11px] text-slate-400 dark:text-white/25 tracking-widest uppercase font-semibold">
+          Scroll
+        </span>
+        <div className="relative w-px h-9 bg-gradient-to-b from-indigo-500/50 to-transparent">
           <div className="absolute top-0 w-px h-4 bg-indigo-500 animate-bounce" />
         </div>
       </motion.div>

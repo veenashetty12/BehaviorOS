@@ -11,7 +11,12 @@ export async function GET(req: NextRequest) {
 
   try {
     const tz = req.nextUrl.searchParams.get("tz") ?? "UTC";
-    const year = Number(req.nextUrl.searchParams.get("year") ?? new Date().getFullYear());
+    const currentYear = new Date().getFullYear();
+    const rawYear = req.nextUrl.searchParams.get("year");
+    const parsedYear = rawYear ? Number(rawYear) : currentYear;
+    const year = Number.isInteger(parsedYear) && parsedYear >= 2020 && parsedYear <= currentYear + 1
+      ? parsedYear
+      : currentYear;
 
     const startDate = new Date(`${year}-01-01T00:00:00Z`);
     const endDate = new Date(`${year + 1}-01-01T00:00:00Z`);

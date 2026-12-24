@@ -1,9 +1,14 @@
 import { prisma } from "@/lib/db";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { apiGuard, isGuardError } from "@/lib/api-guard";
+import { validateOrigin } from "@/lib/csrf";
+import { invalidateCache } from "@/lib/cache";
 
 // POST /api/demo/clear — deletes all user tracking data to start fresh
-export async function POST() {
+export async function POST(req: NextRequest) {
+  if (!validateOrigin(req)) {
+    return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
+  }
   const guard = await apiGuard();
   if (isGuardError(guard)) return guard;
   const { userId } = guard;
@@ -16,6 +21,8 @@ export async function POST() {
       prisma.correlation.deleteMany({ where: { userId } }),
       prisma.habit.deleteMany({ where: { userId } }),
     ]);
+
+    await invalidateCache(`analytics:${userId}`);
 
     return NextResponse.json({
       success: true,

@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 
 // ── API Guard: lightweight auth + rate limiting ──
 // Removed DB lookup for deletedAt — was adding 300ms to every request
@@ -72,12 +73,22 @@ export async function apiGuard(): Promise<GuardResult | NextResponse> {
 
   const upstash = await getRatelimit();
   if (upstash) {
-    const { success } = await upstash.limit(userId);
-    if (!success) {
-      return NextResponse.json(
-        { error: "Too many requests. Try again in a minute." },
-        { status: 429 }
-      );
+    try {
+      const { success } = await upstash.limit(userId);
+      if (!success) {
+        return NextResponse.json(
+          { error: "Too many requests. Try again in a minute." },
+          { status: 429 }
+        );
+      }
+    } catch (err) {
+      logError("ratelimit-upstash", err);
+      if (!checkRateLimit(userId)) {
+        return NextResponse.json(
+          { error: "Too many requests. Try again in a minute." },
+          { status: 429 }
+        );
+      }
     }
   } else if (!checkRateLimit(userId)) {
     return NextResponse.json(
@@ -99,4 +110,17 @@ export function isGuardError(result: GuardResult | NextResponse): result is Next
 export function logError(routeName: string, err: unknown): void {
   const message = err instanceof Error ? err.message : "Unknown error";
   console.error(`[${routeName}]`, message);
+}
+
+/**
+ * Constant-time bearer secret check for cron endpoints
+ */
+export function verifyCronSecret(authHeader: string | null): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || !authHeader) return false;
+  const expected = `Bearer ${secret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }

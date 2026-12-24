@@ -4,18 +4,19 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { getTodayForTimezone } from "@/lib/timezone";
+import { hasProAccess } from "@/lib/plan";
 
 const onboardingSchema = z.object({
   habits: z.array(
     z.object({
       name: z.string().min(1).max(100),
-      category: z.string().default("health"),
+      category: z.enum(["health", "learning", "productivity", "mindfulness", "other"]).default("health"),
       habitType: z.enum(["good", "bad"]).default("good"),
-      frequency: z.string().default("daily"),
-      color: z.string().default("#6366f1"),
-      icon: z.string().default("📌"),
+      frequency: z.enum(["daily", "weekdays", "weekends", "custom"]).default("daily"),
+      color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#6366f1"),
+      icon: z.string().max(4).default("📌"),
     })
-  ).optional(),
+  ).max(10).optional(),
   checkin: z.object({
     mood: z.enum(["happy", "excited", "neutral", "tired", "stressed"]),
     energyLevel: z.number().int().min(1).max(10),
@@ -34,7 +35,12 @@ export async function POST(req: NextRequest) {
   const { userId } = guard;
 
   try {
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
     const parsed = onboardingSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
@@ -42,25 +48,26 @@ export async function POST(req: NextRequest) {
 
     const { habits, checkin, completed } = parsed.data;
 
-    // Ensure user exists in our DB
-    const userRecord = await prisma.user.upsert({
-      where: { id: userId },
-      update: { onboardingCompleted: completed },
-      create: {
-        id: userId,
-        email: `${userId}@temp.behavioros.app`,
-        onboardingCompleted: completed,
-      },
-    });
+    // Ensure user exists in our DB and enforce plan habit limits atomically
+    const userRecord = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.upsert({
+        where: { id: userId },
+        update: { onboardingCompleted: completed },
+        create: {
+          id: userId,
+          email: `${userId}@temp.behavioros.app`,
+          onboardingCompleted: completed,
+        },
+      });
 
-    const tz = userRecord.timezone || "Asia/Kolkata";
-    const today = getTodayForTimezone(tz);
-
-    // 1. Create selected initial habits
-    if (habits && habits.length > 0) {
-      for (const h of habits) {
-        await prisma.habit.create({
-          data: {
+      if (habits && habits.length > 0) {
+        const existingCount = await tx.habit.count({ where: { userId, isArchived: false } });
+        const maxAllowed = hasProAccess(user) ? 50 : 5;
+        if (existingCount + habits.length > maxAllowed) {
+          throw new Error(`HABIT_LIMIT_EXCEEDED:${maxAllowed}`);
+        }
+        await tx.habit.createMany({
+          data: habits.map((h) => ({
             userId,
             name: h.name,
             category: h.category,
@@ -68,10 +75,15 @@ export async function POST(req: NextRequest) {
             frequency: h.frequency,
             color: h.color,
             icon: h.icon,
-          },
+          })),
         });
       }
-    }
+
+      return user;
+    });
+
+    const tz = userRecord.timezone || "Asia/Kolkata";
+    const today = getTodayForTimezone(tz);
 
     // 2. Submit initial baseline check-in if provided
     if (checkin) {
@@ -97,6 +109,13 @@ export async function POST(req: NextRequest) {
       message: "Onboarding completed successfully",
     });
   } catch (err) {
+    if (err instanceof Error && err.message.startsWith("HABIT_LIMIT_EXCEEDED:")) {
+      const maxAllowed = err.message.split(":")[1];
+      return NextResponse.json(
+        { error: `Plan limit of ${maxAllowed} active habits exceeded`, requiresUpgrade: maxAllowed === "5" },
+        { status: 403 }
+      );
+    }
     logError("onboarding", err);
     return NextResponse.json({ error: "Failed to complete onboarding" }, { status: 500 });
   }

@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
+import { validateOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/db";
 import { computeCorrelations } from "@/lib/engines/correlation";
 import { analyzeFailures } from "@/lib/engines/failure-analysis";
@@ -7,7 +8,10 @@ import { predictRisks } from "@/lib/engines/prediction";
 
 // POST /api/compute — trigger all engines to recompute
 // Called after check-in or periodically. Lightweight response for mobile.
-export async function POST() {
+export async function POST(req: NextRequest) {
+  if (!validateOrigin(req)) {
+    return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
+  }
   const guard = await apiGuard();
   if (isGuardError(guard)) return guard;
   const { userId } = guard;
