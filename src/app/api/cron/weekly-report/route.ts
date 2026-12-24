@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { verifyCronSecret } from "@/lib/api-guard";
+import { AI_COACHING_ENABLED, EMAIL_REPORTS_ENABLED } from "@/lib/plan";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   if (!verifyCronSecret(req.headers.get("authorization"))) {
@@ -54,9 +55,9 @@ export async function GET(req: Request) {
         const overallCompletion =
           habitLogs.length > 0 ? Math.round((completedCount / habitLogs.length) * 100) : 0;
 
-        // Generate AI coaching if available
+        // Generate AI coaching only if explicitly enabled
         let coachingNarrative = "";
-        if (process.env.OPENAI_API_KEY) {
+        if (AI_COACHING_ENABLED && process.env.OPENAI_API_KEY) {
           try {
             const { generateWeeklyCoachingReport } = await import("@/lib/ai");
             coachingNarrative = await generateWeeklyCoachingReport({
@@ -76,8 +77,8 @@ export async function GET(req: Request) {
           }
         }
 
-        // Send email
-        if (process.env.RESEND_API_KEY && user.email) {
+        // Send email only if explicitly enabled
+        if (EMAIL_REPORTS_ENABLED && process.env.RESEND_API_KEY && user.email) {
           try {
             const { sendWeeklyReport } = await import("@/lib/email");
             await sendWeeklyReport(user.email, {

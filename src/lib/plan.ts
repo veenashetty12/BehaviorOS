@@ -1,14 +1,15 @@
 export type EffectivePlan = "free" | "trial" | "pro";
 
 /**
- * Payment gateway feature flag.
- * Keep false while only the Free plan is active and Razorpay payments are disabled.
- * Set NEXT_PUBLIC_ENABLE_PAYMENTS=true when ready to enable Razorpay checkout.
+ * Hard-disabled Pro & Paid Services flags.
+ * Guarantees Pro is never active for any user and no paid third-party APIs
+ * (Razorpay, OpenAI, Resend) can incur charges after deployment.
  */
-export const PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_PAYMENTS === "true";
-
-/** Preserved for backward compatibility with existing plan checks */
-export const PRO_BILLING_ENABLED = true;
+export const PRO_PLAN_ACTIVE = false;
+export const PAYMENTS_ENABLED = false;
+export const PRO_BILLING_ENABLED = false;
+export const AI_COACHING_ENABLED = false;
+export const EMAIL_REPORTS_ENABLED = false;
 
 export const PLANS = {
   free: {
@@ -21,7 +22,7 @@ export const PLANS = {
     id: "pro",
     name: "BehaviorOS Pro",
     maxHabits: 50,
-    available: PAYMENTS_ENABLED,
+    available: false,
   },
 } as const;
 
@@ -34,32 +35,33 @@ export interface PlanUser {
 
 /**
  * Resolves the effective subscription plan for a user.
- * - "pro" if they have an active paid plan (non-expired proExpiresAt, or legacy null)
- * - "trial" if they're within their free trial window
- * - "free" otherwise
+ * Locked to "free" while PRO_PLAN_ACTIVE is false so Pro is never active for anyone.
  */
-export function getEffectivePlan(user: PlanUser): EffectivePlan {
-  if (user.plan === "pro" && (!user.proExpiresAt || user.proExpiresAt > new Date())) {
+export function getEffectivePlan(_user: PlanUser): EffectivePlan {
+  if (!PRO_PLAN_ACTIVE) return "free";
+  if (_user.plan === "pro" && (!_user.proExpiresAt || _user.proExpiresAt > new Date())) {
     return "pro";
   }
-  if (user.trialEndsAt && user.trialEndsAt > new Date()) return "trial";
+  if (_user.trialEndsAt && _user.trialEndsAt > new Date()) return "trial";
   return "free";
 }
 
-/** Returns true if the user has Pro features (Free users remain on Free limits). */
-export function hasProAccess(user: PlanUser | null | undefined): boolean {
-  if (!user) return false;
-  return getEffectivePlan(user) !== "free";
+/** Always returns false while PRO_PLAN_ACTIVE is false. */
+export function hasProAccess(_user: PlanUser | null | undefined): boolean {
+  if (!PRO_PLAN_ACTIVE || !_user) return false;
+  return getEffectivePlan(_user) !== "free";
 }
 
-export function isTrialExpired(user: PlanUser): boolean {
-  if (user.plan === "pro") return false;
-  if (!user.trialEndsAt) return false;
-  return user.trialEndsAt <= new Date();
+export function isTrialExpired(_user: PlanUser): boolean {
+  if (!PRO_PLAN_ACTIVE) return false;
+  if (_user.plan === "pro") return false;
+  if (!_user.trialEndsAt) return false;
+  return _user.trialEndsAt <= new Date();
 }
 
-export function trialDaysRemaining(user: PlanUser): number {
-  if (!user.trialEndsAt || user.plan === "pro") return 0;
-  const diff = user.trialEndsAt.getTime() - Date.now();
+export function trialDaysRemaining(_user: PlanUser): number {
+  if (!PRO_PLAN_ACTIVE) return 0;
+  if (!_user.trialEndsAt || _user.plan === "pro") return 0;
+  const diff = _user.trialEndsAt.getTime() - Date.now();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 }

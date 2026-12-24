@@ -5,6 +5,7 @@ import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { isValidTimezone } from "@/lib/timezone";
 import { invalidateCache } from "@/lib/cache";
+import { getEffectivePlan } from "@/lib/plan";
 
 const settingsSchema = z.object({
   timezone: z.string().min(1).max(100).refine(isValidTimezone, "Invalid IANA timezone").optional(),
@@ -21,7 +22,7 @@ export async function GET() {
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { timezone: true, plan: true, emailReports: true, dailyReminder: true },
+      select: { timezone: true, plan: true, proExpiresAt: true, trialEndsAt: true, emailReports: true, dailyReminder: true },
     });
 
     if (!user) {
@@ -32,7 +33,15 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({ success: true, data: user });
+    return NextResponse.json({
+      success: true,
+      data: {
+        timezone: user.timezone,
+        plan: getEffectivePlan(user),
+        emailReports: user.emailReports,
+        dailyReminder: user.dailyReminder,
+      },
+    });
   } catch (err) {
     logError("settings GET", err);
     // Return safe Free defaults so the settings page renders smoothly even if DB reconnects
@@ -70,12 +79,20 @@ export async function PUT(req: NextRequest) {
         email: `${userId}@temp.behavioros.app`,
         ...parsed.data,
       },
-      select: { timezone: true, plan: true, emailReports: true, dailyReminder: true },
+      select: { timezone: true, plan: true, proExpiresAt: true, trialEndsAt: true, emailReports: true, dailyReminder: true },
     });
 
     await invalidateCache(`dashboard:${userId}`);
 
-    return NextResponse.json({ success: true, data: user });
+    return NextResponse.json({
+      success: true,
+      data: {
+        timezone: user.timezone,
+        plan: getEffectivePlan(user),
+        emailReports: user.emailReports,
+        dailyReminder: user.dailyReminder,
+      },
+    });
   } catch (err) {
     logError("settings PUT", err);
     return NextResponse.json({ error: "Failed to save settings" }, { status: 500 });

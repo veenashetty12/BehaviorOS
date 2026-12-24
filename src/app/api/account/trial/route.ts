@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
-import { getEffectivePlan, trialDaysRemaining } from "@/lib/plan";
+import { getEffectivePlan, trialDaysRemaining, PRO_PLAN_ACTIVE } from "@/lib/plan";
 
 export const runtime = "nodejs";
 
@@ -40,6 +40,12 @@ export async function GET() {
 
 /** POST /api/account/trial — activate 7-day Pro trial (one-time per user) */
 export async function POST(req: NextRequest) {
+  if (!PRO_PLAN_ACTIVE) {
+    return NextResponse.json(
+      { error: "Pro plan and free trials are currently disabled." },
+      { status: 403 }
+    );
+  }
   if (!validateOrigin(req)) {
     return NextResponse.json({ error: "CSRF validation failed" }, { status: 403 });
   }

@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import { prisma } from "@/lib/db";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
+import { PRO_PLAN_ACTIVE } from "@/lib/plan";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -99,17 +100,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Referral code not found or invalid" }, { status: 404 });
     }
 
-    // Grant 14-day bonus trial to referred user
+    // Grant 14-day bonus trial only when Pro is active
     const now = new Date();
     const baseDate = currentUser.trialEndsAt && currentUser.trialEndsAt > now ? currentUser.trialEndsAt : now;
-    const extendedTrialEnd = new Date(baseDate.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const extendedTrialEnd = PRO_PLAN_ACTIVE
+      ? new Date(baseDate.getTime() + 14 * 24 * 60 * 60 * 1000)
+      : null;
 
     const updated = await prisma.user.updateMany({
       where: { id: userId, referredBy: null },
       data: {
         referredBy: code,
-        trialStartedAt: now,
-        trialEndsAt: extendedTrialEnd,
+        ...(PRO_PLAN_ACTIVE ? { trialStartedAt: now, trialEndsAt: extendedTrialEnd } : {}),
       },
     });
 

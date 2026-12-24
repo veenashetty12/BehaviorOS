@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { verifyCronSecret } from "@/lib/api-guard";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 const PAGE_SIZE = 50;
 const CONCURRENCY_BATCH = 10;

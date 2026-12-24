@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { apiGuard, isGuardError } from "@/lib/api-guard";
 import { getCached, setCached } from "@/lib/cache";
+import { AI_COACHING_ENABLED } from "@/lib/plan";
 
 // GET /api/reports?offset=0 — generate weekly behavior report (offset 0 = current, 1 = last week, etc.)
 export async function GET(req: NextRequest) {
@@ -193,7 +194,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    if (!coachingNarrative && process.env.OPENAI_API_KEY) {
+    if (!coachingNarrative && AI_COACHING_ENABLED && process.env.OPENAI_API_KEY) {
       try {
         const [{ generateWeeklyCoachingReport }, userCorrelations] = await Promise.all([
           import("@/lib/ai"),

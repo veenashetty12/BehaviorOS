@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { AI_COACHING_ENABLED } from "@/lib/plan";
 
 export interface WeeklyReportData {
   userName: string;
@@ -20,6 +21,9 @@ function getClient() {
 }
 
 export async function generateWeeklyCoachingReport(data: WeeklyReportData): Promise<string> {
+  if (!AI_COACHING_ENABLED || !process.env.OPENAI_API_KEY) {
+    return "";
+  }
   const client = getClient();
 
   const contextLines: string[] = [
