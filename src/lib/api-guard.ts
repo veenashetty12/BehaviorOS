@@ -1,13 +1,14 @@
 import { auth } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
+import { getCached, setCached } from "@/lib/cache";
 
-// ── API Guard: lightweight auth + rate limiting ──
-// Removed DB lookup for deletedAt — was adding 300ms to every request
-// Soft-delete check runs only on settings page (rare)
+// ── API Guard: lightweight auth + soft-delete revocation + rate limiting ──
+// Soft-delete status is cached in Redis/memory so deleted accounts are blocked immediately without DB overhead.
 
-// Simple in-memory rate limiter
+// Simple in-memory rate limiter + deleted-user revocation cache
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const deletedUsersLocal = new Set<string>();
 const RATE_LIMIT_WINDOW = 60_000;
 const RATE_LIMIT_MAX = 60;
 
@@ -61,14 +62,32 @@ export interface GuardResult {
   userId: string;
 }
 
+export async function markUserDeleted(userId: string): Promise<void> {
+  deletedUsersLocal.add(userId);
+  await setCached(`deleted:${userId}`, true, 30 * 24 * 60 * 60);
+}
+
+async function isUserDeleted(userId: string): Promise<boolean> {
+  if (deletedUsersLocal.has(userId)) return true;
+  const cached = await getCached<boolean>(`deleted:${userId}`);
+  if (cached) {
+    deletedUsersLocal.add(userId);
+    return true;
+  }
+  return false;
+}
+
 /**
- * Lightweight API guard — auth + rate limit only
- * No DB query — keeps response time under 300ms
+ * Lightweight API guard — auth + revocation check + rate limit
  */
 export async function apiGuard(): Promise<GuardResult | NextResponse> {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (await isUserDeleted(userId)) {
+    return NextResponse.json({ error: "Account has been deleted" }, { status: 403 });
   }
 
   const upstash = await getRatelimit();
@@ -98,6 +117,33 @@ export async function apiGuard(): Promise<GuardResult | NextResponse> {
   }
 
   return { userId };
+}
+
+/**
+ * Rate limiter for public/unauthenticated routes keyed by client IP.
+ */
+export async function publicRateLimit(req: NextRequest): Promise<NextResponse | null> {
+  const forwarded = req.headers.get("x-forwarded-for");
+  const ip = forwarded?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  const key = `ip:${ip}`;
+
+  const upstash = await getRatelimit();
+  if (upstash) {
+    try {
+      const { success } = await upstash.limit(key);
+      if (!success) {
+        return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+      }
+      return null;
+    } catch (err) {
+      logError("public-ratelimit-upstash", err);
+    }
+  }
+
+  if (!checkRateLimit(key)) {
+    return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+  }
+  return null;
 }
 
 export function isGuardError(result: GuardResult | NextResponse): result is NextResponse {

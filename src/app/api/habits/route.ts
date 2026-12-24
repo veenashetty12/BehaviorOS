@@ -41,27 +41,6 @@ export async function POST(req: NextRequest) {
   if (isGuardError(guard)) return guard;
   const { userId } = guard;
 
-  // Check user tier (Free = 5 max, Pro/Trial = unlimited up to 50)
-  const [user, count] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { plan: true, trialEndsAt: true } }),
-    prisma.habit.count({ where: { userId, isArchived: false } }),
-  ]);
-
-  const isPro = hasProAccess(user);
-  if (!isPro && count >= 5) {
-    return NextResponse.json(
-      {
-        error: "Free plan is limited to 5 habits. Upgrade to Pro for unlimited habits! ⚡",
-        requiresUpgrade: true,
-      },
-      { status: 403 }
-    );
-  }
-
-  if (count >= 50) {
-    return NextResponse.json({ error: "Maximum 50 active habits allowed" }, { status: 400 });
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -73,20 +52,45 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
   }
 
-  // Ensure user exists in DB (upsert in case webhook was delayed)
-  await prisma.user.upsert({
-    where: { id: userId },
-    update: {},
-    create: { id: userId, email: `${userId}@temp.behavioros.app` },
-  });
-
   try {
-    const habit = await prisma.habit.create({
-      data: { userId, ...parsed.data },
+    const habit = await prisma.$transaction(async (tx) => {
+      // Ensure user exists in DB (upsert in case webhook was delayed)
+      const user = await tx.user.upsert({
+        where: { id: userId },
+        update: {},
+        create: { id: userId, email: `${userId}@temp.behavioros.app` },
+        select: { plan: true, proExpiresAt: true, trialEndsAt: true },
+      });
+
+      const count = await tx.habit.count({ where: { userId, isArchived: false } });
+      const isPro = hasProAccess(user);
+      if (!isPro && count >= 5) {
+        throw new Error("FREE_LIMIT");
+      }
+      if (count >= 50) {
+        throw new Error("MAX_LIMIT");
+      }
+
+      return tx.habit.create({
+        data: { userId, ...parsed.data },
+      });
     });
+
     await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
     return NextResponse.json({ success: true, data: habit }, { status: 201 });
   } catch (err) {
+    if (err instanceof Error && err.message === "FREE_LIMIT") {
+      return NextResponse.json(
+        {
+          error: "Free plan is limited to 5 habits. Upgrade to Pro for unlimited habits! ⚡",
+          requiresUpgrade: true,
+        },
+        { status: 403 }
+      );
+    }
+    if (err instanceof Error && err.message === "MAX_LIMIT") {
+      return NextResponse.json({ error: "Maximum 50 active habits allowed" }, { status: 400 });
+    }
     logError("habits POST", err);
     return NextResponse.json({ error: "Failed to create habit" }, { status: 500 });
   }

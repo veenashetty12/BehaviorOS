@@ -14,6 +14,7 @@ const isPublicRoute = createRouteMatcher([
   "/sso-callback(.*)",
   "/api/webhooks/(.*)",
   "/api/cron/(.*)",
+  "/api/health",
 ]);
 
 export default clerkMiddleware(async (auth, request) => {

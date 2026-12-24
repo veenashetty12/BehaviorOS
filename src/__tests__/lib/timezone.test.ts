@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getTodayForTimezone, getLastNDays } from "@/lib/timezone";
+import { getTodayForTimezone, getLastNDays, isValidTimezone } from "@/lib/timezone";
 
 describe("Timezone utilities (real module)", () => {
   it("returns midnight UTC for the user's calendar day", () => {
@@ -28,5 +28,12 @@ describe("Timezone utilities (real module)", () => {
       const diff = (new Date(days[i]).getTime() - new Date(days[i - 1]).getTime()) / 86400000;
       expect(diff).toBe(1);
     }
+  });
+
+  it("validates IANA timezones and falls back safely on invalid timezones", () => {
+    expect(isValidTimezone("Asia/Kolkata")).toBe(true);
+    expect(isValidTimezone("America/New_York")).toBe(true);
+    expect(isValidTimezone("Invalid/Timezone_XYZ")).toBe(false);
+    expect(getTodayForTimezone("Invalid/Timezone_XYZ")).toBeInstanceOf(Date);
   });
 });

@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { validateOrigin } from "@/lib/csrf";
-import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
+import { apiGuard, isGuardError, logError, markUserDeleted } from "@/lib/api-guard";
+import { logAudit } from "@/lib/logger";
+import { invalidateCache } from "@/lib/cache";
 import { clerkClient } from "@clerk/nextjs/server";
 
 // DELETE /api/account — self-service account deletion (GDPR Article 17)
@@ -27,7 +29,14 @@ export async function DELETE(req: NextRequest) {
       data: { isArchived: true },
     });
 
-    // 3. Delete user in Clerk
+    // 3. Immediately block future API access & clear caches
+    await Promise.allSettled([
+      markUserDeleted(userId),
+      invalidateCache(`dashboard:${userId}`, `analytics:${userId}`),
+    ]);
+    logAudit("account.deleted", userId);
+
+    // 4. Delete user in Clerk
     try {
       const client = await clerkClient();
       await client.users.deleteUser(userId);

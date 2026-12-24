@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { logError } from "@/lib/api-guard";
+import { logError, publicRateLimit } from "@/lib/api-guard";
 
 export const runtime = "nodejs";
 
@@ -278,6 +278,8 @@ const TEMPLATE_PACKS: TemplatePack[] = [
 ];
 
 export async function GET(req: NextRequest) {
+  const limited = await publicRateLimit(req);
+  if (limited) return limited;
   try {
     const category = req.nextUrl.searchParams.get("category");
     const packId = req.nextUrl.searchParams.get("pack");
