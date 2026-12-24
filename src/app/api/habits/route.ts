@@ -4,6 +4,7 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { hasProAccess } from "@/lib/plan";
+import { invalidateCache } from "@/lib/cache";
 
 const createHabitSchema = z.object({
   name: z.string().min(1).max(100),
@@ -83,6 +84,7 @@ export async function POST(req: NextRequest) {
     const habit = await prisma.habit.create({
       data: { userId, ...parsed.data },
     });
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
     return NextResponse.json({ success: true, data: habit }, { status: 201 });
   } catch (err) {
     logError("habits POST", err);

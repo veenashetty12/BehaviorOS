@@ -207,7 +207,7 @@ export async function POST(req: NextRequest) {
       analyzeFailures(userId),
       predictRisks(userId, tz),
     ]);
-    await invalidateCache(`analytics:${userId}`);
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
 
     return NextResponse.json({
       success: true,

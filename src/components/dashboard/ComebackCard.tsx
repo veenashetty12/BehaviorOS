@@ -27,9 +27,9 @@ export function ComebackCard({ timezone = "UTC" }: ComebackCardProps) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   const { data, isLoading } = useSWR<{ data: { recoveryItems: RecoveryItem[]; hasBreaks: boolean } }>(
-    `/api/analytics/streak-recovery?tz=${timezone}`,
+    `/api/analytics/streak-recovery?tz=${encodeURIComponent(timezone)}`,
     fetcher,
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false, dedupingInterval: 60_000, keepPreviousData: true }
   );
 
   const items = (data?.data?.recoveryItems ?? []).filter((item) => !dismissed.has(item.habitId));

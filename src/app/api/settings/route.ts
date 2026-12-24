@@ -4,6 +4,7 @@ import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { isValidTimezone } from "@/lib/timezone";
+import { invalidateCache } from "@/lib/cache";
 
 const settingsSchema = z.object({
   timezone: z.string().min(1).max(100).refine(isValidTimezone, "Invalid IANA timezone").optional(),
@@ -71,6 +72,8 @@ export async function PUT(req: NextRequest) {
       },
       select: { timezone: true, plan: true, emailReports: true, dailyReminder: true },
     });
+
+    await invalidateCache(`dashboard:${userId}`);
 
     return NextResponse.json({ success: true, data: user });
   } catch (err) {

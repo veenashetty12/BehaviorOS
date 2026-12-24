@@ -77,7 +77,7 @@ export async function POST(
       await prisma.habitLog.deleteMany({
         where: { habitId, userId, date: targetDate },
       });
-      await invalidateCache(`analytics:${userId}`);
+      await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
       return NextResponse.json({ success: true, data: null });
     }
 
@@ -100,7 +100,7 @@ export async function POST(
         completedAt: isDone ? new Date() : null,
       },
     });
-    await invalidateCache(`analytics:${userId}`);
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
     return NextResponse.json({ success: true, data: log });
   } catch (err) {
     logError("habit-log POST", err);

@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await invalidateCache(`analytics:${userId}`);
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
 
     // Trigger engine recomputation in background (non-blocking for mobile speed)
     const tz = userRecord?.timezone || "Asia/Kolkata";

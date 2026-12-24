@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { getTodayForTimezone, getLastNDays } from "@/lib/timezone";
+import { getCached, setCached } from "@/lib/cache";
 
 // ── Risk score computation (server-side, rule-based v1 per docs) ──────────
 interface RiskFactor {
@@ -71,19 +72,26 @@ export async function GET() {
   const { userId } = guard;
 
   try {
-    // Bug #4: Use user's timezone for "today" calculation
+    const cacheKey = `dashboard:${userId}`;
+    const cached = await getCached<Record<string, unknown>>(cacheKey);
+    if (cached) {
+      return NextResponse.json({ success: true, data: cached, cached: true });
+    }
+
+    // Wave 1: user timezone + onboarding status
     const userRecord = await prisma.user.findUnique({
       where: { id: userId },
       select: { timezone: true, onboardingCompleted: true },
     });
     const tz = userRecord?.timezone || "Asia/Kolkata";
     const today = getTodayForTimezone(tz);
+    const todayStr = today.toISOString().split("T")[0];
     const last7 = getLastNDays(7, tz);
     const sevenDaysAgo = new Date(today);
     sevenDaysAgo.setUTCDate(today.getUTCDate() - 6);
 
-    // Fetch all data in parallel
-    const [habits, todayCheckin, todayLogs, weekLogs, topCorrelation, totalCheckins] = await Promise.all([
+    // Wave 2: fetch all dashboard data in a single parallel batch (no 3rd wave)
+    const [habits, todayCheckin, weekLogs, totalCheckins, predictions, allCorrelations] = await Promise.all([
       prisma.habit.findMany({
         where: { userId, isArchived: false },
         orderBy: [{ habitType: "asc" }, { createdAt: "asc" }],
@@ -92,24 +100,38 @@ export async function GET() {
         where: { userId, date: today },
       }),
       prisma.habitLog.findMany({
-        where: { userId, date: today },
-      }),
-      prisma.habitLog.findMany({
         where: {
           userId,
           date: { gte: sevenDaysAgo, lte: today },
         },
-        select: { habitId: true, date: true, status: true },
-      }),
-      prisma.correlation.findFirst({
-        where: {
-          userId,
-          strengthLabel: { in: ["moderate", "strong"] },
-        },
-        orderBy: { correlationValue: "desc" },
+        select: { habitId: true, date: true, status: true, failureReason: true },
       }),
       prisma.dailyCheckin.count({ where: { userId } }),
+      prisma.prediction.findMany({
+        where: { userId },
+        select: { habitId: true, riskScore: true, riskLevel: true, riskFactors: true },
+        orderBy: { riskScore: "desc" },
+      }),
+      prisma.correlation.findMany({
+        where: { userId },
+        orderBy: { correlationValue: "desc" },
+        take: 5,
+        select: {
+          variableA: true,
+          variableB: true,
+          correlationValue: true,
+          sampleSize: true,
+          insight: true,
+          strengthLabel: true,
+        },
+      }),
     ]);
+
+    // Derive todayLogs and topCorrelation in-memory instead of extra DB roundtrips
+    const todayLogs = weekLogs.filter((l) => new Date(l.date).toISOString().split("T")[0] === todayStr);
+    const topCorrelation = allCorrelations.find(
+      (c) => c.strengthLabel === "moderate" || c.strengthLabel === "strong"
+    ) ?? null;
 
     // Compute risk score server-side
     const recentFailureLogs = weekLogs.filter(l => l.status === "failed");
@@ -195,31 +217,10 @@ export async function GET() {
     const MIN_DAYS_RISK = 7;
     const MIN_DAYS_CORRELATION = 21;
 
-    // Fetch predictions and all correlations for intelligence UI
-    const [predictions, allCorrelations] = await Promise.all([
-      prisma.prediction.findMany({
-        where: { userId },
-        select: { habitId: true, riskScore: true, riskLevel: true, riskFactors: true },
-        orderBy: { riskScore: "desc" },
-      }),
-      prisma.correlation.findMany({
-        where: { userId },
-        orderBy: { correlationValue: "desc" },
-        take: 5,
-        select: {
-          variableA: true,
-          variableB: true,
-          correlationValue: true,
-          sampleSize: true,
-          insight: true,
-          strengthLabel: true,
-        },
-      }),
-    ]);
-
-    // Map predictions to include habit names
+    // Map predictions to include habit names (using pre-indexed Map)
+    const habitById = new Map(habits.map((h) => [h.id, h]));
     const predictionData = predictions.map(p => {
-      const habit = habits.find(h => h.id === p.habitId);
+      const habit = habitById.get(p.habitId);
       return {
         habitId: p.habitId,
         habitName: habit?.name || "Unknown",
@@ -231,32 +232,36 @@ export async function GET() {
       };
     });
 
+    const payload = {
+      habits: habitsWithStatus,
+      checkin: todayCheckin,
+      risk: {
+        ...risk,
+        gated: totalCheckins < MIN_DAYS_RISK,
+        daysUntilRisk: Math.max(0, MIN_DAYS_RISK - totalCheckins),
+      },
+      weekGrid,
+      last7Days: last7,
+      streak,
+      totalCheckins,
+      // Legacy single correlation (backward compat)
+      correlation: totalCheckins >= MIN_DAYS_CORRELATION && topCorrelation ? {
+        insight: topCorrelation.insight,
+        strengthLabel: topCorrelation.strengthLabel,
+        sampleSize: topCorrelation.sampleSize,
+      } : null,
+      correlationDaysNeeded: Math.max(0, MIN_DAYS_CORRELATION - totalCheckins),
+      // New: full intelligence data
+      predictions: predictionData,
+      correlations: allCorrelations,
+      onboardingCompleted: userRecord?.onboardingCompleted ?? false,
+    };
+
+    await setCached(cacheKey, payload, 60);
+
     return NextResponse.json({
       success: true,
-      data: {
-        habits: habitsWithStatus,
-        checkin: todayCheckin,
-        risk: {
-          ...risk,
-          gated: totalCheckins < MIN_DAYS_RISK,
-          daysUntilRisk: Math.max(0, MIN_DAYS_RISK - totalCheckins),
-        },
-        weekGrid,
-        last7Days: last7,
-        streak,
-        totalCheckins,
-        // Legacy single correlation (backward compat)
-        correlation: totalCheckins >= MIN_DAYS_CORRELATION && topCorrelation ? {
-          insight: topCorrelation.insight,
-          strengthLabel: topCorrelation.strengthLabel,
-          sampleSize: topCorrelation.sampleSize,
-        } : null,
-        correlationDaysNeeded: Math.max(0, MIN_DAYS_CORRELATION - totalCheckins),
-        // New: full intelligence data
-        predictions: predictionData,
-        correlations: allCorrelations,
-        onboardingCompleted: userRecord?.onboardingCompleted ?? false,
-      },
+      data: payload,
     });
   } catch (err) {
     // Bug #9: Sanitized error logging

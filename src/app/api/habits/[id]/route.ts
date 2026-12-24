@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
+import { invalidateCache } from "@/lib/cache";
 
 const updateHabitSchema = z.object({
   name: z.string().min(1).max(100).optional(),
@@ -41,6 +42,7 @@ export async function PATCH(
       where: { id },
       data: parsed.data,
     });
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     logError("habit PATCH", err);
@@ -70,6 +72,7 @@ export async function DELETE(
       where: { id },
       data: { isArchived: true },
     });
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
     return NextResponse.json({ success: true });
   } catch (err) {
     logError("habit DELETE", err);

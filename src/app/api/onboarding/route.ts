@@ -5,6 +5,7 @@ import { validateOrigin } from "@/lib/csrf";
 import { apiGuard, isGuardError, logError } from "@/lib/api-guard";
 import { getTodayForTimezone } from "@/lib/timezone";
 import { hasProAccess } from "@/lib/plan";
+import { invalidateCache } from "@/lib/cache";
 
 const onboardingSchema = z.object({
   habits: z.array(
@@ -103,6 +104,8 @@ export async function POST(req: NextRequest) {
         },
       });
     }
+
+    await invalidateCache(`analytics:${userId}`, `dashboard:${userId}`);
 
     return NextResponse.json({
       success: true,

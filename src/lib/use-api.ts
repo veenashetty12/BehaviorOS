@@ -4,7 +4,14 @@ import useSWR from "swr";
 
 // ── Global fetcher for SWR ──
 // All API calls go through this — cached for 30s, revalidates in background
-const fetcher = (url: string) => fetch(url).then(r => r.json());
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error((json as { error?: string })?.error || `Request failed (${res.status})`);
+  }
+  return json;
+};
 
 /**
  * Cached API hook — prevents re-fetching on tab switch / page navigation
