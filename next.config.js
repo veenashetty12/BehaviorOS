@@ -40,6 +40,7 @@ const cspHeader = [
 const nextConfig = {
   reactStrictMode: true,
   devIndicators: false,
+  turbopack: {},
   async headers() {
     return [
       {
