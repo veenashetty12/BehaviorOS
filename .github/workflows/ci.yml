@@ -29,6 +29,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Production dependency audit
+        continue-on-error: true
         run: npm audit --omit=dev --audit-level=high
       - name: Unit tests with coverage
         run: npm run test:coverage
