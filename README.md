@@ -10,6 +10,13 @@
 
 ---
 
+## Live Demo
+
+- **Interactive 120-Day Showcase:** Visit `/demo` to explore 4 months of habit consistency, 365-day heatmap, failure root-cause analysis, time-of-day performance, habit stacks, and weekly reports with zero login required.
+- **Walkthrough Video:** *(Drag and drop `behavioros-demo.webm` here in the GitHub editor to embed the demo video)*
+
+---
+
 ## Core Features
 
 | Area | Features |
