@@ -3,6 +3,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 // Public routes — anyone can access without signing in
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/demo",
   "/privacy",
   "/terms",
   "/manifest.json",
