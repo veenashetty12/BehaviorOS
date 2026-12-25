@@ -1,3 +1,4 @@
+
 # BehaviorOS
 
 > Personal Behavior Intelligence Platform — discover what drives your habits, understand why routines break, and get data-backed weekly coaching.
@@ -13,7 +14,7 @@
 ## Live Demo
 
 - **Interactive 120-Day Showcase:** Visit `/demo` to explore 4 months of habit consistency, 365-day heatmap, failure root-cause analysis, time-of-day performance, habit stacks, and weekly reports with zero login required.
-- **Walkthrough Video:** *(Drag and drop `behavioros-demo.webm` here in the GitHub editor to embed the demo video)*
+- **Walkthrough Video:** [behavioros-demo.webm](https://github.com/user-attachments/assets/d03cf63e-4fe5-408a-8984-bc9328464f9c)
 
 ---
 
