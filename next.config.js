@@ -1,11 +1,25 @@
 /** @type {import('next').NextConfig} */
+const defaultRuntimeCaching = require("next-pwa/cache");
+
+const runtimeCaching = [
+  {
+    urlPattern: ({ url }) =>
+      self.origin === url.origin && url.pathname.startsWith("/api/"),
+    handler: "NetworkOnly",
+  },
+  ...defaultRuntimeCaching.filter(
+    (entry) => entry?.options?.cacheName !== "apis"
+  ),
+];
+
 const withPWA = require("next-pwa")({
   dest: "public",
-  register: true,
+  register: false,
   skipWaiting: true,
   disable: process.env.NODE_ENV === "development",
   buildExcludes: [/middleware-manifest\.json$/],
   publicExcludes: ["!icons/**/*"],
+  runtimeCaching,
 });
 
 const isDev = process.env.NODE_ENV === "development";

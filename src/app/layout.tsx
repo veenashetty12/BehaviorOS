@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import { ServiceWorkerRegister } from "@/components/providers/ServiceWorkerRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({
         <body>
           <PostHogProvider>
             <ThemeProvider>
+              <ServiceWorkerRegister />
               {children}
             </ThemeProvider>
           </PostHogProvider>

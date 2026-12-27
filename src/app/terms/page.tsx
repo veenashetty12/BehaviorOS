@@ -26,9 +26,9 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">3. Subscription Tiers & Billing</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">3. Free Forever Plan &amp; Billing</h2>
           <p>
-            BehaviorOS offers a Free Tier with core habit logging and a Pro Tier featuring advanced analytics engines. Free trials provide full Pro access for 7 days. Subscriptions renew automatically unless cancelled before the end of the current billing cycle.
+            BehaviorOS currently operates exclusively on a Free Forever tier with core habit tracking, daily biometric check-ins, and statistical behavioral analytics included at no cost. Paid Pro subscriptions, trials, and automatic renewals are currently disabled, and no payment method is required or charged.
           </p>
         </section>
 

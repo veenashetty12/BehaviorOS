@@ -100,6 +100,8 @@ export default function DashboardPage() {
   const [actionError, setActionError] = useState("");
   const [seeding, setSeeding] = useState(false);
   const [seedSuccess, setSeedSuccess] = useState("");
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState("");
 
   const handleSeedDemoData = async () => {
     setSeeding(true);
@@ -120,11 +122,13 @@ export default function DashboardPage() {
   };
 
   const handleClearDemoData = async () => {
-    if (!window.confirm("Are you sure you want to clear all data and reset to a clean slate?")) return;
+    if (resetConfirmText !== "DELETE") return;
     setSeeding(true);
     try {
       const res = await fetch("/api/demo/clear", { method: "POST" });
       if (!res.ok) throw new Error("Failed to clear data");
+      setShowResetModal(false);
+      setResetConfirmText("");
       setSeedSuccess("Clean slate restored. You can now track your own personal habits.");
       setTimeout(() => setSeedSuccess(""), 4000);
       refresh();
@@ -306,7 +310,10 @@ export default function DashboardPage() {
           </button>
           {hasHabits ? (
             <button
-              onClick={handleClearDemoData}
+              onClick={() => {
+                setResetConfirmText("");
+                setShowResetModal(true);
+              }}
               disabled={seeding}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-white/40 dark:hover:text-rose-400 border border-slate-200 dark:border-white/[0.08] hover:border-rose-200 dark:hover:border-rose-500/30 transition-all cursor-pointer"
               title="Reset data back to clean slate"
@@ -644,6 +651,63 @@ export default function DashboardPage() {
               refresh();
             }}
           />
+        )}
+      </AnimatePresence>
+
+      {/* ── Reset Data Confirmation Modal ── */}
+      <AnimatePresence>
+        {showResetModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+            onClick={() => !seeding && setShowResetModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-white dark:bg-[#121422] p-6 shadow-2xl space-y-4"
+            >
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Permanently reset all habit data?
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-white/60 mt-1.5 leading-relaxed">
+                  This permanently deletes all of your habits, daily logs, check-ins, goals, and computed insights. Type{" "}
+                  <span className="font-mono font-bold text-rose-600 dark:text-rose-400">DELETE</span> to confirm.
+                </p>
+              </div>
+              <input
+                type="text"
+                value={resetConfirmText}
+                onChange={(e) => setResetConfirmText(e.target.value)}
+                placeholder="Type DELETE"
+                autoFocus
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+              />
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={seeding}
+                  onClick={() => setShowResetModal(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-white/70 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={seeding || resetConfirmText !== "DELETE"}
+                  onClick={handleClearDemoData}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+                >
+                  {seeding ? "Deleting..." : "Reset All Data"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
