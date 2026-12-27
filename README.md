@@ -12,7 +12,8 @@
 
 ## Live Demo & Walkthrough
 
-- **Interactive 120-Day Showcase:** Visit `/demo` to explore 4 months of habit consistency, 365-day heatmap, failure root-cause analysis, time-of-day performance, habit stacks, and weekly reports with zero login required.
+- **Live App:** https://behavior-os-delta.vercel.app/
+- **Interactive 120-Day Showcase:** https://behavior-os-delta.vercel.app/demo — explore 4 months of habit consistency, 365-day heatmap, failure root-cause analysis, time-of-day performance, habit stacks, and weekly reports with zero login required.
 - **Walkthrough Video:** [behavioros-demo.webm](https://github.com/user-attachments/assets/d03cf63e-4fe5-408a-8984-bc9328464f9c)
 
 ---
