@@ -1,0 +1,1 @@
+self.addEventListener("push",i=>{const t=i.data?i.data.json():{};i.waitUntil(self.registration.showNotification(t.title||"BehaviorOS",{body:t.body,icon:"/icons/icon-192.png",data:{url:t.url||"/dashboard"}}))}),self.addEventListener("notificationclick",i=>{i.notification.close(),i.waitUntil(self.clients.openWindow(i.notification.data.url))});

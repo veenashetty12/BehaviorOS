@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
       prisma.dailyCheckin.deleteMany({ where: { userId } }),
       prisma.prediction.deleteMany({ where: { userId } }),
       prisma.correlation.deleteMany({ where: { userId } }),
+      prisma.goal.deleteMany({ where: { userId } }),
       prisma.habit.deleteMany({ where: { userId } }),
     ]);
 
