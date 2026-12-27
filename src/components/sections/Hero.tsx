@@ -22,8 +22,8 @@ const wordAnim = {
 };
 
 const miniHeatmap = [
-  1, 2, 3, 2, 4, 4, 3, 2, 3, 4, 4, 3, 1, 2,
-  3, 4, 4, 3, 2, 4, 4, 4, 3, 2, 3, 4, 4, 4,
+  1, 2, 3, 2, 4, 4, 3, 2, 3, 4, 4, 3,
+  3, 4, 4, 3, 2, 4, 4, 4, 3, 2, 3, 4,
 ];
 
 const heatColors = [
@@ -290,7 +290,10 @@ export default function Hero() {
             </div>
 
             {/* Staggered Mini Heatmap */}
-            <div className="grid grid-cols-14 gap-1 mb-4">
+            <div
+              className="gap-1.5 mb-4"
+              style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0, 1fr))" }}
+            >
               {miniHeatmap.map((level, idx) => (
                 <motion.div
                   key={idx}

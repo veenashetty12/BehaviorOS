@@ -262,6 +262,9 @@ export default function Simulator() {
                 <p className="text-xs text-slate-500 dark:text-[#94a3b8] mt-0.5">+15 points to behavior score</p>
               </div>
               <button
+                type="button"
+                aria-label="Toggle exercise today"
+                aria-pressed={exercise}
                 onClick={() => setExercise(!exercise)}
                 className={`relative w-11 h-6 rounded-full transition-all duration-300 ${
                   exercise ? "bg-indigo-600 shadow-lg shadow-indigo-600/30" : "bg-white/10"

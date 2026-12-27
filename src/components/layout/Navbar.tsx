@@ -95,7 +95,7 @@ export default function Navbar() {
 
           {/* Desktop pill links + Engines dropdown */}
           <div
-            className="hidden md:flex items-center gap-1 rounded-xl bg-slate-100/70 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07] p-1"
+            className="hidden lg:flex items-center gap-1 rounded-xl bg-slate-100/70 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07] p-1 whitespace-nowrap"
             onMouseLeave={() => {
               setHoveredLink(null);
               setDropdownOpen(false);
@@ -210,7 +210,7 @@ export default function Navbar() {
           </div>
 
           {/* Desktop CTAs */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0 whitespace-nowrap">
             <ThemeToggle />
             {isSignedIn ? (
               <Link
@@ -239,7 +239,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile controls */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             <ThemeToggle />
             <button
               className="flex flex-col gap-1.5 p-2 text-slate-800 dark:text-white"
@@ -270,7 +270,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden overflow-hidden border-t border-slate-200 dark:border-white/8 mt-3 pt-4 pb-5 flex flex-col gap-3 bg-white/95 dark:bg-[#090a12]/95 rounded-2xl p-4 shadow-xl"
+              className="lg:hidden overflow-hidden border-t border-slate-200 dark:border-white/8 mt-3 pt-4 pb-5 flex flex-col gap-3 bg-white/95 dark:bg-[#090a12]/95 rounded-2xl p-4 shadow-xl"
             >
               {navLinks.map((link) =>
                 link.isRoute ? (
