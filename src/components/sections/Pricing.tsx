@@ -1,218 +1,118 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
-import PaymentModal from "@/components/payment/PaymentModal";
-import { PAYMENTS_ENABLED } from "@/lib/plan";
 
-const tiers = [
-  {
-    name: "Free",
-    price: "₹0",
-    period: "forever",
-    description: "Get started with core habit tracking",
-    features: [
-      "Up to 5 habits",
-      "Daily check-in (mood, energy, sleep)",
-      "Basic streak tracking",
-      "30-day history",
-      "Weekly summary (no AI)",
-    ],
-    locked: ["Correlation Engine", "Failure Analysis", "AI Reports", "Prediction Engine"],
-    cta: "Get started free",
-    href: "/sign-up",
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: "₹299",
-    period: "/month",
-    annual: "₹2,499/year — save 30%",
-    description: "The full Behavior Intelligence Platform",
-    features: [
-      "Everything in Free",
-      "Unlimited habits",
-      "Correlation Engine",
-      "Failure Analysis Engine",
-      "Weekly AI Reports (GPT-4)",
-      "Prediction Engine",
-      "Goal tracking + habit linking",
-      "Full data history",
-      "Data export (JSON / CSV)",
-    ],
-    cta: "Start 7-day free trial",
-    href: "/sign-up",
-    highlight: true,
-  },
+const includedFeatures = [
+  "Up to 5 active habits",
+  "60-second daily check-in (mood, energy, sleep)",
+  "Correlation Engine (Pearson r + Student-t p < 0.05)",
+  "4-Factor Tomorrow Failure Risk Prediction",
+  "Failure Root-Cause Analysis",
+  "365-Day Consistency Heatmap",
+  "Habit Stacking Lift & Time-of-Day Insights",
+  "Comeback Streak Recovery Mode",
+  "Weekly Sunday Behavioral Digest",
+  "Goal Tracking & GDPR JSON Export",
 ];
 
 export default function Pricing() {
-  const { isSignedIn } = useUser();
-  const [showPayment, setShowPayment] = useState(false);
-
   return (
-    <section id="pricing" className="px-6 py-28 border-t border-slate-200 dark:border-white/5 relative overflow-hidden">
-      {/* Background glow */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(ellipse, rgba(99,102,241,0.07) 0%, transparent 70%)" }}
-      />
-
-      <div className="max-w-4xl mx-auto relative z-10">
-        {/* Header */}
-        <div className="text-center mb-14">
+    <section id="pricing" className="px-6 py-28 border-t border-slate-200 dark:border-white/5">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-12">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-semibold mb-3"
           >
-            Simple pricing
+            Zero-Cost Access
           </motion.p>
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white"
+            className="text-3xl md:text-4xl font-bold tracking-tight mb-3 text-slate-900 dark:text-white"
           >
-            Start free. Upgrade when you&apos;re ready.
+            Everything active is{" "}
+            <span className="text-shimmer">100% free</span>
           </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="text-slate-600 dark:text-white/45 text-sm max-w-lg mx-auto"
+          >
+            Paid Pro billing is intentionally disabled. Every statistical intelligence engine is unlocked on the Free Forever plan.
+          </motion.p>
         </div>
 
-        {/* Cards */}
-        <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-          {tiers.map((tier, i) => (
-            <motion.div
-              key={tier.name}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className={`relative rounded-3xl p-8 overflow-hidden transition-all shadow-sm dark:shadow-none ${
-                tier.highlight
-                  ? "border-2 border-indigo-500/80 bg-white dark:bg-[#16192e] shadow-xl shadow-indigo-500/5 ring-4 ring-indigo-500/10"
-                  : "border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121422]"
-              }`}
-            >
-              {/* Glow behind Pro card */}
-              {tier.highlight && (
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background: "radial-gradient(circle at 50% 0%, rgba(99,102,241,0.12) 0%, transparent 70%)",
-                  }}
-                />
-              )}
-
-              {/* Badge for Free (Active) or Pro (Coming Soon / Trial) */}
-              {!tier.highlight && !PAYMENTS_ENABLED && (
-                <div className="absolute top-0 right-8">
-                  <div className="px-3.5 py-1 bg-emerald-50 dark:bg-emerald-500/15 border-x border-b border-emerald-200 dark:border-emerald-500/30 rounded-b-xl text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                    Currently Active
-                  </div>
-                </div>
-              )}
-
-              {tier.highlight && (
-                <div className="absolute top-0 right-8">
-                  <div className="px-3.5 py-1 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-b-xl text-[11px] font-bold text-white shadow-md shadow-indigo-600/30 flex items-center gap-1.5">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
-                    </span>
-                    {PAYMENTS_ENABLED ? "7-day free trial" : "Coming Soon"}
-                  </div>
-                </div>
-              )}
-
-              {/* Tier info */}
-              <div className="mb-6 relative z-10">
-                <p className={`text-sm font-bold mb-1 ${tier.highlight ? "text-indigo-600 dark:text-indigo-400" : "text-slate-500 dark:text-white/40"}`}>
-                  {tier.name}
-                </p>
-                <div className="flex items-end gap-1 mb-1">
-                  <span className="text-4xl font-black text-slate-900 dark:text-white">{tier.price}</span>
-                  <span className="text-slate-500 dark:text-white/40 text-sm mb-1.5 font-medium">{tier.period}</span>
-                </div>
-                {tier.annual && (
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{tier.annual}</p>
-                )}
-                <p className="text-xs text-slate-500 dark:text-white/40 mt-2">{tier.description}</p>
-              </div>
-
-              {/* Features */}
-              <ul className="space-y-3 mb-8 relative z-10">
-                {tier.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-white/70 font-medium">
-                    <span className={`mt-0.5 flex-shrink-0 font-bold ${tier.highlight ? "text-indigo-600 dark:text-indigo-400" : "text-emerald-600 dark:text-emerald-400"}`}>✓</span>
-                    {f}
-                  </li>
-                ))}
-                {tier.locked?.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm text-slate-400 dark:text-white/20 line-through">
-                    <span>✗</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              {/* CTA */}
-              {tier.name === "Pro" && !PAYMENTS_ENABLED ? (
-                <button
-                  type="button"
-                  onClick={() => setShowPayment(true)}
-                  id="pricing-pro-cta"
-                  className="relative z-10 block w-full text-center py-3.5 rounded-xl font-bold text-sm transition-all duration-300 btn-shimmer bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 cursor-pointer"
-                >
-                  Upgrade to Pro — Coming Soon
-                </button>
-              ) : tier.name === "Pro" && isSignedIn ? (
-                <button
-                  type="button"
-                  onClick={() => setShowPayment(true)}
-                  id="pricing-pro-cta"
-                  className="relative z-10 block w-full text-center py-3.5 rounded-xl font-bold text-sm transition-all duration-300 btn-shimmer bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 cursor-pointer"
-                >
-                  Upgrade to Pro (₹299) ⚡
-                </button>
-              ) : (
-                <Link
-                  href={tier.href}
-                  id={`pricing-${tier.name.toLowerCase()}-cta`}
-                  className={`relative z-10 block text-center py-3.5 rounded-xl font-bold text-sm transition-all duration-300 ${
-                    tier.highlight
-                      ? "btn-shimmer bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5"
-                      : "border border-slate-300 dark:border-white/12 hover:bg-slate-100 dark:hover:bg-white/5 text-slate-800 dark:text-white hover:-translate-y-0.5"
-                  }`}
-                >
-                  {tier.cta}
-                </Link>
-              )}
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Payment Modal */}
-        <PaymentModal
-          isOpen={showPayment}
-          onClose={() => setShowPayment(false)}
-          onSuccess={() => {
-            window.location.href = "/dashboard";
-          }}
-        />
-
-        {/* Trust note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center text-xs text-slate-400 dark:text-white/20 mt-8"
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative rounded-3xl border border-indigo-500/35 bg-white dark:bg-[#121422] p-8 md:p-10 shadow-xl shadow-indigo-950/10 dark:shadow-black/40 overflow-hidden"
         >
-          UPI (Google Pay, PhonePe, Paytm, QR) · RuPay & All Cards · Cancel anytime
-        </motion.p>
+          <div
+            aria-hidden="true"
+            className="absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent"
+          />
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-7 border-b border-slate-200 dark:border-white/[0.08]">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Free Forever · No Card Required
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
+                BehaviorOS Full Engine
+              </h3>
+            </div>
+            <div className="text-left md:text-right">
+              <div className="text-4xl font-black text-slate-900 dark:text-white tabular-nums">
+                ₹0 <span className="text-sm font-normal text-slate-400 dark:text-white/40">/ forever</span>
+              </div>
+              <div className="text-xs text-slate-500 dark:text-white/40 mt-1">
+                No subscriptions · No paywalls
+              </div>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3.5 py-7">
+            {includedFeatures.map((item, i) => (
+              <motion.div
+                key={item}
+                initial={{ opacity: 0, x: -8 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.04, duration: 0.35 }}
+                className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-white/75"
+              >
+                <span className="text-emerald-500 font-bold mt-0.5 shrink-0">✓</span>
+                <span>{item}</span>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Link
+              href="/sign-up"
+              className="btn-shimmer flex-1 text-center py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold transition-all duration-300 shadow-lg shadow-indigo-600/25"
+            >
+              Start for free →
+            </Link>
+            <Link
+              href="/demo"
+              className="flex-1 text-center py-3.5 rounded-xl border border-slate-200 dark:border-white/12 bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-800 dark:text-white text-sm font-semibold transition-all duration-200"
+            >
+              Explore 120-day live demo
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

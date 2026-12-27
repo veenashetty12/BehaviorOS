@@ -99,12 +99,12 @@ export default function HomePage() {
             >
               Start for free — no card needed →
             </Link>
-            <a
-              href="#demo"
+            <Link
+              href="/demo"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-slate-200 dark:border-white/12 bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-800 dark:text-white font-semibold text-base transition-all duration-200"
             >
-              Explore live simulator
-            </a>
+              Explore 120-day live demo
+            </Link>
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-200/70 dark:border-white/[0.06] flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-white/35">
@@ -147,7 +147,8 @@ export default function HomePage() {
                 <li><a href="#features" className="hover:text-slate-900 dark:hover:text-white transition-colors">Features</a></li>
                 <li><a href="#how" className="hover:text-slate-900 dark:hover:text-white transition-colors">How it works</a></li>
                 <li><a href="#demo" className="hover:text-slate-900 dark:hover:text-white transition-colors">Risk Simulator</a></li>
-                <li><a href="#pricing" className="hover:text-slate-900 dark:hover:text-white transition-colors">Pricing</a></li>
+                <li><Link href="/demo" className="hover:text-slate-900 dark:hover:text-white transition-colors">120-Day Demo</Link></li>
+                <li><a href="#pricing" className="hover:text-slate-900 dark:hover:text-white transition-colors">Free Plan</a></li>
               </ul>
             </div>
 

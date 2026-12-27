@@ -1,104 +1,154 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Icon3D, { type Icon3DVariant } from "@/components/ui/Icon3D";
 
 const features = [
   {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-      </svg>
-    ),
     title: "Correlation Engine",
-    desc: "Discovers which habits influence each other. Backed by Pearson correlation with confidence scoring.",
-    tag: "Pro",
-    span: "col-span-1",
-    accent: "from-indigo-500/12 to-violet-500/6",
+    desc: "Discovers which sleep thresholds, energy levels, and habits drive each other — backed by Pearson r and Student-t significance (p < 0.05).",
+    badge: "Free",
+    span: "col-span-1 md:col-span-2",
+    accent: "from-indigo-500/12 to-violet-500/5",
     border: "hover:border-indigo-500/40",
-    glow: "rgba(99,102,241,0.15)",
-    iconColor: "text-indigo-400",
-    liveEl: null,
+    preview: (
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <div className="rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] p-3">
+          <div className="text-[11px] text-slate-500 dark:text-white/45">Sleep → Deep Work</div>
+          <div className="text-base font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 tabular-nums">
+            r = +0.78 <span className="text-[10px] font-normal text-emerald-600 dark:text-emerald-400">p &lt; 0.01</span>
+          </div>
+        </div>
+        <div className="rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] p-3">
+          <div className="text-[11px] text-slate-500 dark:text-white/45">Energy → Workout</div>
+          <div className="text-base font-bold text-violet-600 dark:text-violet-400 mt-0.5 tabular-nums">
+            r = +0.71 <span className="text-[10px] font-normal text-emerald-600 dark:text-emerald-400">p &lt; 0.01</span>
+          </div>
+        </div>
+      </div>
+    ),
   },
   {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
-      </svg>
-    ),
-    title: "Weekly Intelligence Reports",
-    desc: "Every Sunday, our behavioral engine analyzes your week and generates an actionable insight report with your #1 priority fix.",
-    tag: "Pro",
+    title: "4-Factor Prediction Engine",
+    desc: "Calculates tomorrow's habit failure risk from Sleep, Energy, Mood, and Day-of-Week before the day even begins.",
+    badge: "Free",
     span: "col-span-1",
-    accent: "from-violet-500/12 to-purple-500/6",
+    accent: "from-amber-500/12 to-orange-500/5",
+    border: "hover:border-amber-500/40",
+    preview: (
+      <div className="mt-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] p-3">
+        <div className="flex items-center justify-between text-xs font-semibold">
+          <span className="text-slate-700 dark:text-white/80">Tomorrow Risk</span>
+          <span className="text-emerald-600 dark:text-emerald-400">18% Low</span>
+        </div>
+        <div className="mt-2 h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+          <motion.div
+            initial={{ width: 0 }}
+            whileInView={{ width: "82%" }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"
+          />
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: "Failure Root-Cause Analysis",
+    desc: "Breaks down every missed habit by time of day, day of week, mood, and energy level so you fix the real bottleneck.",
+    badge: "Free",
+    span: "col-span-1",
+    accent: "from-rose-500/12 to-pink-500/5",
+    border: "hover:border-rose-500/40",
+    preview: (
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        <span className="text-[11px] px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+          Sleep &lt; 6h (-42%)
+        </span>
+        <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+          Late Evening (-28%)
+        </span>
+      </div>
+    ),
+  },
+  {
+    title: "Habit Stacking & Time-of-Day",
+    desc: "Measures co-occurrence lift % between paired habits and identifies your highest-converting hour windows.",
+    badge: "Free",
+    span: "col-span-1",
+    accent: "from-emerald-500/12 to-teal-500/5",
+    border: "hover:border-emerald-500/40",
+    preview: (
+      <div className="mt-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] p-3 text-xs">
+        <div className="flex justify-between font-semibold text-slate-800 dark:text-white">
+          <span>Exercise → Coding</span>
+          <span className="text-emerald-600 dark:text-emerald-400">+29% lift</span>
+        </div>
+        <div className="text-[11px] text-slate-500 dark:text-white/45 mt-1">
+          Peak window: 7 AM – 10 AM (89%)
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: "365-Day Consistency Heatmap",
+    desc: "Track a full year of daily behavior scores, streaks, and completion density in a crisp interactive calendar view.",
+    badge: "Free",
+    span: "col-span-1",
+    accent: "from-sky-500/12 to-indigo-500/5",
+    border: "hover:border-sky-500/40",
+    preview: (
+      <div className="mt-4 grid grid-cols-10 gap-1">
+        {[2, 3, 4, 4, 2, 3, 4, 4, 3, 4, 1, 3, 4, 4, 3, 2, 4, 4, 4, 3].map((v, idx) => (
+          <div
+            key={idx}
+            className={`aspect-square rounded-[3px] ${
+              v === 4
+                ? "bg-indigo-500"
+                : v === 3
+                ? "bg-indigo-400/70"
+                : v === 2
+                ? "bg-indigo-300/60 dark:bg-indigo-500/35"
+                : "bg-slate-200 dark:bg-white/10"
+            }`}
+          />
+        ))}
+      </div>
+    ),
+  },
+  {
+    title: "Weekly Behavioral Digest & Comeback Mode",
+    desc: "Every Sunday, get a structured weekly breakdown with sleep/energy/mood averages, #1 priority fix, and 3-day streak recovery.",
+    badge: "Free",
+    span: "col-span-1 md:col-span-2",
+    accent: "from-violet-500/12 to-purple-500/5",
     border: "hover:border-violet-500/40",
-    glow: "rgba(124,58,237,0.15)",
-    iconColor: "text-violet-400",
-    liveEl: null,
+    preview: (
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
+        <span className="px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 font-medium">
+          Weekly Sunday Digest
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-medium">
+          Comeback Streak Recovery
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-white/60 border border-slate-200 dark:border-white/10 font-medium">
+          Goal Linking
+        </span>
+      </div>
+    ),
   },
   {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-      </svg>
-    ),
-    title: "Daily Check-in",
-    desc: "Log mood, energy, and sleep in under 60 seconds. The foundation that powers all behavioral intelligence.",
-    tag: "Free",
-    span: "col-span-1 md:col-span-2",
-    accent: "from-emerald-500/10 to-teal-500/6",
-    border: "hover:border-emerald-500/30",
-    glow: "rgba(16,185,129,0.12)",
-    iconColor: "text-emerald-400",
-    liveEl: "active",
-  },
-  {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
-      </svg>
-    ),
-    title: "Prediction Engine",
-    desc: "See tomorrow's habit failure risk before the day starts. Color-coded alerts with root cause explanation.",
-    tag: "Pro",
-    span: "col-span-1 md:col-span-2",
-    accent: "from-amber-500/10 to-orange-500/6",
-    border: "hover:border-amber-500/30",
-    glow: "rgba(245,158,11,0.12)",
-    iconColor: "text-amber-400",
-    liveEl: null,
-  },
-  {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-      </svg>
-    ),
-    title: "Failure Analysis",
-    desc: "Root cause breakdown of every missed habit — by time of day, day of week, mood, and energy level.",
-    tag: "Pro",
+    title: "60-Second Check-in & GDPR Export",
+    desc: "Fast daily mood/energy/sleep logging, PWA support, one-click JSON data export, and instant soft-delete privacy.",
+    badge: "Free",
     span: "col-span-1",
-    accent: "from-rose-500/10 to-pink-500/6",
-    border: "hover:border-rose-500/30",
-    glow: "rgba(244,63,94,0.12)",
-    iconColor: "text-rose-400",
-    liveEl: null,
-  },
-  {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.638 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.119-.707-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z" />
-      </svg>
+    accent: "from-slate-500/10 to-indigo-500/5",
+    border: "hover:border-indigo-500/30",
+    preview: (
+      <div className="mt-4 flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-white/55">
+        <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06]">JSON Export</span>
+        <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06]">PWA Ready</span>
+      </div>
     ),
-    title: "Goal Tracking",
-    desc: "Link habits to long-term goals. Measure real outcome progress, not just daily streaks.",
-    tag: "Pro",
-    span: "col-span-1",
-    accent: "from-sky-500/10 to-blue-500/6",
-    border: "hover:border-sky-500/30",
-    glow: "rgba(14,165,233,0.12)",
-    iconColor: "text-sky-400",
-    liveEl: null,
   },
 ];
 
@@ -106,7 +156,6 @@ export default function BentoGrid() {
   return (
     <section id="features" className="px-6 py-28 border-t border-slate-200 dark:border-white/5">
       <div className="max-w-5xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-14">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -114,7 +163,7 @@ export default function BentoGrid() {
             viewport={{ once: true }}
             className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-semibold mb-3"
           >
-            Platform capabilities
+            Implemented &amp; Active Features
           </motion.p>
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
@@ -128,78 +177,35 @@ export default function BentoGrid() {
           </motion.h2>
         </div>
 
-        {/* Bento grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ delay: i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className={`group relative rounded-3xl border border-slate-200 dark:border-white/[0.08] ${f.border} bg-white dark:bg-[#121422] p-6 sm:p-7 transition-all duration-300 cursor-default ${f.span} card-shine overflow-hidden shadow-sm hover:shadow-xl dark:shadow-none`}
+              className={`group relative rounded-3xl border border-slate-200 dark:border-white/[0.08] ${f.border} bg-white dark:bg-[#121422] p-6 transition-all duration-300 ${f.span} overflow-hidden shadow-sm hover:shadow-xl dark:shadow-none`}
             >
-              {/* Subtle ambient accent tint */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${f.accent} opacity-30 pointer-events-none`} />
+              <div className={`absolute inset-0 bg-gradient-to-br ${f.accent} opacity-40 pointer-events-none`} />
 
-              {/* Hover glow */}
-              <div
-                className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{ background: `radial-gradient(circle at 30% 0%, ${f.glow} 0%, transparent 60%)` }}
-              />
-
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-5">
-                  {/* 3D Icon box */}
-                  <Icon3D
-                    variant={
-                      (f.iconColor.includes("indigo")
-                        ? "indigo"
-                        : f.iconColor.includes("violet")
-                        ? "violet"
-                        : f.iconColor.includes("emerald")
-                        ? "emerald"
-                        : f.iconColor.includes("amber")
-                        ? "amber"
-                        : f.iconColor.includes("rose")
-                        ? "rose"
-                        : "sky") as Icon3DVariant
-                    }
-                    size="md"
-                  >
-                    {f.icon}
-                  </Icon3D>
-
-                  <div className="flex items-center gap-2">
-                    {/* Live indicator for free card */}
-                    {f.liveEl === "active" && (
-                      <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                        <span className="relative flex h-1.5 w-1.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                        </span>
-                        Live
-                      </span>
-                    )}
-                    <span
-                      className={`text-xs px-2.5 py-1 rounded-full font-semibold border ${
-                        f.tag === "Pro"
-                          ? "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25"
-                          : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
-                      }`}
-                    >
-                      {f.tag}
+              <div className="relative z-10 flex flex-col h-full justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                      {f.title}
+                    </h3>
+                    <span className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25 shrink-0">
+                      {f.badge}
                     </span>
                   </div>
+                  <p className="text-sm text-slate-600 dark:text-white/55 leading-relaxed">
+                    {f.desc}
+                  </p>
                 </div>
 
-                <h3 className="font-bold text-base mb-2 text-slate-900 dark:text-white transition-colors duration-200">
-                  {f.title}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-white/50 leading-relaxed transition-colors duration-200">
-                  {f.desc}
-                </p>
+                {f.preview}
               </div>
             </motion.div>
           ))}

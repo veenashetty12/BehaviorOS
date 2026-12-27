@@ -9,8 +9,9 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 const navLinks = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how" },
-  { label: "Demo", href: "#demo" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Simulator", href: "#demo" },
+  { label: "120-Day Demo", href: "/demo", isRoute: true },
+  { label: "Free Plan", href: "#pricing" },
 ];
 
 const engineItems = [
@@ -165,26 +166,47 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onMouseEnter={() => {
-                  setHoveredLink(link.label);
-                  setDropdownOpen(false);
-                }}
-                className="relative z-10 px-3.5 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-white/60 dark:hover:text-white transition-colors rounded-lg"
-              >
-                {hoveredLink === link.label && (
-                  <motion.span
-                    layoutId="nav-pill-bg"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-white/10 shadow-xs"
-                  />
-                )}
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) =>
+              link.isRoute ? (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onMouseEnter={() => {
+                    setHoveredLink(link.label);
+                    setDropdownOpen(false);
+                  }}
+                  className="relative z-10 px-3.5 py-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-white transition-colors rounded-lg"
+                >
+                  {hoveredLink === link.label && (
+                    <motion.span
+                      layoutId="nav-pill-bg"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-white/10 shadow-xs"
+                    />
+                  )}
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onMouseEnter={() => {
+                    setHoveredLink(link.label);
+                    setDropdownOpen(false);
+                  }}
+                  className="relative z-10 px-3.5 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-white/60 dark:hover:text-white transition-colors rounded-lg"
+                >
+                  {hoveredLink === link.label && (
+                    <motion.span
+                      layoutId="nav-pill-bg"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-white/10 shadow-xs"
+                    />
+                  )}
+                  {link.label}
+                </a>
+              )
+            )}
           </div>
 
           {/* Desktop CTAs */}
@@ -250,16 +272,27 @@ export default function Navbar() {
               transition={{ duration: 0.2 }}
               className="md:hidden overflow-hidden border-t border-slate-200 dark:border-white/8 mt-3 pt-4 pb-5 flex flex-col gap-3 bg-white/95 dark:bg-[#090a12]/95 rounded-2xl p-4 shadow-xl"
             >
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="text-sm font-medium text-slate-700 dark:text-white/70 hover:text-indigo-600 dark:hover:text-white transition-colors py-1"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {navLinks.map((link) =>
+                link.isRoute ? (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="text-sm font-semibold text-indigo-600 dark:text-indigo-300 hover:text-indigo-700 dark:hover:text-white transition-colors py-1"
+                  >
+                    {link.label}
+                  </Link>
+                ) : (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="text-sm font-medium text-slate-700 dark:text-white/70 hover:text-indigo-600 dark:hover:text-white transition-colors py-1"
+                  >
+                    {link.label}
+                  </a>
+                )
+              )}
               <div className="flex flex-col gap-2.5 pt-3 border-t border-slate-200 dark:border-white/8">
                 {isSignedIn ? (
                   <Link
