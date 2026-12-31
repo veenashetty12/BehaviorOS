@@ -108,7 +108,7 @@ export async function GET() {
       }),
       prisma.dailyCheckin.count({ where: { userId } }),
       prisma.prediction.findMany({
-        where: { userId },
+        where: { userId, date: today },
         select: { habitId: true, riskScore: true, riskLevel: true, riskFactors: true },
         orderBy: { riskScore: "desc" },
       }),
@@ -147,33 +147,27 @@ export async function GET() {
       weekLogIndex.get(log.habitId)!.set(dateStr, log.status);
     }
 
-    // Group weekLogs by habitId for per-habit risk (also O(1) via index)
-    const weekLogsByHabit = new Map<string, { status: string }[]>();
-    for (const log of weekLogs) {
-      if (!weekLogsByHabit.has(log.habitId)) {
-        weekLogsByHabit.set(log.habitId, []);
-      }
-      weekLogsByHabit.get(log.habitId)!.push({ status: log.status });
+    // If today's predictions haven't been computed yet (e.g. before morning cron or first check-in),
+    // compute and persist them now using the single Prediction Engine source of truth.
+    let todayPredictions = predictions;
+    if (habits.length > 0 && todayPredictions.length === 0) {
+      const { predictRisks } = await import("@/lib/engines/prediction");
+      const computed = await predictRisks(userId, tz);
+      todayPredictions = computed.map((p) => ({
+        habitId: p.habitId,
+        riskScore: p.riskScore,
+        riskLevel: p.riskLevel,
+        riskFactors: p.riskFactors,
+      }));
     }
 
-    // Build today's habit list with status + real per-habit risk
+    // Index today's engine predictions by habitId so habit rows and the alerts card always agree
+    const predictionByHabit = new Map(todayPredictions.map((p) => [p.habitId, p]));
+
+    // Build today's habit list with status + engine risk score
     const habitsWithStatus = habits.map(habit => {
       const log = todayLogs.find(l => l.habitId === habit.id);
-
-      // Per-habit risk from indexed data
-      const habitWeekLogs = weekLogsByHabit.get(habit.id) || [];
-      const habitFailures = habitWeekLogs.filter(l => l.status === "failed").length;
-      const habitTotal = habitWeekLogs.length;
-      let habitRisk = habitTotal > 0 ? Math.round((habitFailures / habitTotal) * 100) : 0;
-      if (todayCheckin) {
-        if (todayCheckin.sleepHours < 6) habitRisk = Math.min(100, habitRisk + 15);
-        if (todayCheckin.energyLevel <= 3) habitRisk = Math.min(100, habitRisk + 10);
-        if (todayCheckin.mood === "stressed" || todayCheckin.mood === "tired") habitRisk = Math.min(100, habitRisk + 10);
-      }
-      const habitRiskLevel =
-        habitRisk <= 30 ? "low" :
-        habitRisk <= 60 ? "moderate" :
-        habitRisk <= 80 ? "high" : "critical";
+      const enginePred = predictionByHabit.get(habit.id);
 
       return {
         id: habit.id,
@@ -184,8 +178,8 @@ export async function GET() {
         icon: habit.icon,
         status: log?.status ?? "pending",
         failureReason: log?.failureReason ?? null,
-        riskScore: habitRisk,
-        riskLevel: habitRiskLevel,
+        riskScore: enginePred?.riskScore ?? 0,
+        riskLevel: enginePred?.riskLevel ?? "low",
       };
     });
 
@@ -219,7 +213,7 @@ export async function GET() {
 
     // Map predictions to include habit names (using pre-indexed Map)
     const habitById = new Map(habits.map((h) => [h.id, h]));
-    const predictionData = predictions.map(p => {
+    const predictionData = todayPredictions.map(p => {
       const habit = habitById.get(p.habitId);
       return {
         habitId: p.habitId,

@@ -185,7 +185,7 @@ export async function predictRisks(
     });
 
     const sevenDaysAgo = new Date(today);
-    sevenDaysAgo.setUTCDate(today.getUTCDate() - 7);
+    sevenDaysAgo.setUTCDate(today.getUTCDate() - 6);
 
     const thirtyDaysAgo = new Date(today);
     thirtyDaysAgo.setUTCDate(today.getUTCDate() - 30);
