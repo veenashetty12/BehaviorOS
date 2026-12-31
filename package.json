@@ -51,7 +51,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^2.1.9",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "^16.5.3",
     "jsdom": "^31.0.1",
     "postcss": "^8",
